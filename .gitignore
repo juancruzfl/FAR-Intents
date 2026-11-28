@@ -1,2 +1,9 @@
+# Secrets
 .env
+
+# Neo4j database files
 data/
+
+# Python
+.venv/
+__pycache__/
