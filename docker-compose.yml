@@ -12,3 +12,12 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: phoenix
+    ports: ["127.0.0.1:6006:6006", "127.0.0.1:4317:4317"]
+    environment:
+      PHOENIX_WORKING_DIR: /mnt/data
+      PHOENIX_ENABLE_AUTH: "false"
+    volumes: [./data/phoenix:/mnt/data:Z]
+  

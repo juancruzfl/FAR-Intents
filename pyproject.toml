@@ -5,7 +5,17 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "arize-phoenix-otel>=0.17.3",
     "google-adk>=2.11.0",
+    "litellm>=1.84",
     "neo4j>=6.4.0",
+    "openinference-instrumentation-google-adk>=1.1.9",
     "pydantic>=2.14.1",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/far_intents"]
