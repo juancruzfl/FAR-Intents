@@ -1,0 +1,38 @@
+{
+  "description": "Frozen CVE subset for the Vitalink mock network ('effect' is our rule-level classification).",
+  "frozen_on": "2026-11-29",
+  "cves": [
+    {
+      "id": "CVE-2021-44228",
+      "vendor": "apache", "product": "log4j",
+      "affected_versions": ["2.14.1"],
+      "effect": "rce",
+      "cvss": 10.0,
+      "summary": "Log4Shell: JNDI lookup in logged strings allows remote code execution."
+    },
+    {
+      "id": "CVE-2021-22555",
+      "vendor": "linux", "product": "linux_kernel",
+      "affected_versions": ["5.4.0"],
+      "effect": "lpe",
+      "cvss": 7.8,
+      "summary": "Netfilter heap out-of-bounds write allows local privilege escalation."
+    },
+    {
+      "id": "CVE-2020-11022",
+      "vendor": "jquery", "product": "jquery",
+      "affected_versions": ["3.4.1"],
+      "effect": "xss",
+      "cvss": 6.1,
+      "summary": "Cross-site scripting when passing untrusted HTML to DOM manipulation methods."
+    },
+    {
+      "id": "CVE-2020-7982",
+      "vendor": "openwrt", "product": "openwrt",
+      "affected_versions": ["19.07.0"],
+      "effect": "package_tampering",
+      "cvss": 8.1,
+      "summary": "opkg signature-check bypass lets a network attacker in a MITM position install malicious packages."
+    }
+  ]
+}

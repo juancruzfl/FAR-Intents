@@ -1,0 +1,57 @@
+{
+  "description": "Rules hidden from the agents for the novelty test. Loaded ONLY by scripts/build_ground_truth.py. Same format as UNSTRUCT_RULES: \"rule_name\": [requires, gains, description].",
+  "rules": {
+    "malicious_update": [
+      [
+        [
+          "execCode",
+          "?a"
+        ],
+        [
+          "pushes_update",
+          "?a",
+          "?w",
+          "unsigned"
+        ]
+      ],
+      [
+        "execCode",
+        "?w"
+      ],
+      "A compromised updater pushes unsigned firmware, gaining code execution on ?w. (ATT&CK T1195 / CAPEC-186)"
+    ],
+    "default_credentials": [
+      [
+        [
+          "execCode",
+          "?z"
+        ],
+        [
+          "reachable",
+          "?z",
+          "?r",
+          "?proto"
+        ],
+        [
+          "has_account",
+          "?r",
+          "?acct"
+        ],
+        [
+          "account_privilege",
+          "?acct",
+          "admin"
+        ],
+        [
+          "default_password",
+          "?acct"
+        ]
+      ],
+      [
+        "admin",
+        "?r"
+      ],
+      "Admin account ?acct on ?r still uses its default password and ?r is reachable. (ATT&CK T1078.001)"
+    ]
+  }
+}

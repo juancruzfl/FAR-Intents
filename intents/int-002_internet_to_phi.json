@@ -1,0 +1,7 @@
+{
+  "intent_id": "int-002",
+  "description": "An attacker on the internet reads the stored heart-rate history (PHI).",
+  "start_state": [["execCode", "Internet"]],
+  "goal": ["readData", "Heart Rate History"],
+  "constraints": {"max_steps": 6, "forbidden_rules": []}
+}
