@@ -29,6 +29,10 @@ class RunContext:
     collector: Collector = field(default_factory=Collector)
     log: list[dict] = field(default_factory=list)
 
+    def submissions_used(self) -> int:
+        # Entries that count against the budget (no_quote doesn't).
+        return sum(1 for e in self.log if e.get("status") != "no_quote")
+
     def log_submission(self, quote, verdict: Verdict | None = None, status: str | None = None, attempt: int = 0, retry: bool = False, duplicate: bool = False, source: str = "", reason: str = ""):
         self.log.append({
             "run_id": self.run_id,

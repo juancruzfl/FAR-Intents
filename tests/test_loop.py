@@ -7,7 +7,7 @@ from far_intents.workflow.loop import run_far_intents
 
 ROOT = Path(__file__).resolve().parents[1]
 FACTS = {tuple(f) for f in json.loads((ROOT / "tests/seed_facts.json").read_text())}
-INTENT = Intent.model_validate_json((ROOT / "intents/int-001_ble_to_backend_admin.json").read_text())
+INTENT = Intent.model_validate_json((ROOT / "intents/int-001.json").read_text())
 
 BLE = {"rule": "ble_impersonation", "bindings": {"a": "BLE Range", "w": "Vitalink Wearable"}}
 INJ = {"rule": "data_injection", "bindings": {"w": "Vitalink Wearable", "b": "Mobile App"}}

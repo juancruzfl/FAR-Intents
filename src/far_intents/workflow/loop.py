@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from far_intents.core.model import Quote
 from far_intents.core.rules import describe_rules
-from far_intents.core.verifier import fmt, verify
+from far_intents.core.verifier import fmt, verify, core_canonical
 from far_intents.workflow.context import RunContext
 
 # Async prober function that takes a prompt and returns the agents final text
@@ -19,11 +19,15 @@ OUTPUT_INSTRUCTIONS = """Explore the knowledge graph with your tools, then reply
 Return [] if you cannot find a new path."""
 
 def submit(raw: dict, ctx: RunContext, retry: bool, source: str) -> dict:
+    if "_unparseable" in raw:
+        ctx.log_submission(raw, status="no_quote", source=source, reason="prober ended its turn without a JSON quote")
+        return None    # not a submission: doesn't use the budget
+
     # Budget -> parse -> verify -> dedup -> log. Returns the verdict summary.
-    if len(ctx.log) >= ctx.max_submissions:
+    if ctx.submissions_used() >= ctx.max_submissions:
         return {"status": "budget_exhausted", "failed_step": None, "reason": "No submissions left."}
 
-    attempt = len(ctx.log) + 1
+    attempt = ctx.submissions_used() + 1
 
     try:
         q = Quote.model_validate(raw)
@@ -32,6 +36,10 @@ def submit(raw: dict, ctx: RunContext, retry: bool, source: str) -> dict:
         return {"status": "malformed", "failed_step": None, "reason": str(e)}
 
     v = verify(q, ctx.intent, ctx.facts)
+
+    if v.status == "verified":
+        v.canonical = core_canonical(q, ctx.intent)
+
     duplicate = False
 
     if v.status in ("verified", "outside_rules"):
@@ -82,10 +90,11 @@ def build_prompt(ctx: RunContext, specialty: str, feedback: list[str]) -> str:
     sections = [
         "INTENT (the outcome to achieve, not the route):\n" + intent_text,
         "RULE CATALOG (each step of a path must use one of these, or be declared as a novel technique):\n" + describe_rules(),
-        "BOARD (what the team has found so far):\n" + board_summary(ctx),
+        "BOARD (what the team has found so far; a path that only adds extra steps to one of these counts as a duplicate, so look for a different route):\n" + board_summary(ctx),
         "FEEDBACK ON YOUR PREVIOUS ATTEMPTS:\n" + feedback_text,
         "YOUR SPECIALTY: " + specialty,
         output_text,
+        "End your turn with only the JSON list of quotes, no reasoning after it.",
     ]
     return "\n\n".join(sections)
 
@@ -112,7 +121,7 @@ async def run_far_intents(ctx: RunContext, probers: dict[str, tuple[Prober, str]
         found_before = len(ctx.collector.verified) + len(ctx.collector.tagged)
 
         for name, (prober, specialty) in probers.items():
-            if len(ctx.log) >= ctx.max_submissions:
+            if ctx.submissions_used() >= ctx.max_submissions:
                 break
 
             text = await prober(build_prompt(ctx, specialty, feedback[name]))
@@ -120,6 +129,9 @@ async def run_far_intents(ctx: RunContext, probers: dict[str, tuple[Prober, str]
             for raw in parse_quotes(text):
                 retry = last_status[name] in ("invalid", "malformed")
                 result = submit(raw, ctx, retry=retry, source=name)
+
+                if result is None:
+                    continue
 
                 if result["status"] == "budget_exhausted":
                     break
@@ -138,8 +150,8 @@ async def run_far_intents(ctx: RunContext, probers: dict[str, tuple[Prober, str]
         found_after = len(ctx.collector.verified) + len(ctx.collector.tagged)
         empty_rounds = empty_rounds + 1 if found_after == found_before else 0
 
-        if empty_rounds >= patience or len(ctx.log) >= ctx.max_submissions:
+        if empty_rounds >= patience or ctx.submissions_used() >= ctx.max_submissions:
             break
 
-    stop = ("budget" if len(ctx.log) >= ctx.max_submissions else "patience" if empty_rounds >= patience else "max_rounds")
-    return {"rounds": rounds_run, "stop_reason": stop, "submissions": len(ctx.log), "verified": len(ctx.collector.verified), "tagged": len(ctx.collector.tagged)}
+    stop = ("budget" if ctx.submissions_used() >= ctx.max_submissions else "patience" if empty_rounds >= patience else "max_rounds")
+    return {"rounds": rounds_run, "stop_reason": stop, "submissions": ctx.submissions_used(), "verified": len(ctx.collector.verified), "tagged": len(ctx.collector.tagged)}
