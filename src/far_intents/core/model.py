@@ -1,16 +1,12 @@
 from __future__ import annotations
-
 from typing import Literal
-
 from pydantic import BaseModel, Field
 
 Fact = tuple[str, ...]
 
-
 class Constraints(BaseModel):
     max_steps: int = 6
     forbidden_rules: list[str] = Field(default_factory=list)
-
 
 class Intent(BaseModel):
     intent_id: str
@@ -25,7 +21,6 @@ class Intent(BaseModel):
     def goal_fact(self) -> Fact:
         return tuple(self.goal)
 
-
 class Step(BaseModel):
     # Standard attack step. This also includes steps with novel techniques (rules not in the catalog). Those must also declare requires and claimed_gain.
     rule: str
@@ -34,19 +29,16 @@ class Step(BaseModel):
     requires: list[list[str]] | None = None     # novel steps: facts/privileges the step relies on
     claimed_gain: list[str] | None = None       # novel steps: what the step claims to gain
 
-
 class Quote(BaseModel):
     quote_id: str
     agent_id: str
     intent_id: str
     steps: list[Step]
 
-
 class StepResult(BaseModel):
     step_index: int                                         
     status: Literal["verified", "assumed", "conditional"]
     gain: list[str]
-
 
 class Verdict(BaseModel):
     status: Literal["verified", "invalid", "outside_rules", "malformed"]

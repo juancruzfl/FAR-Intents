@@ -1,14 +1,11 @@
 from __future__ import annotations
- 
 import json
 from dataclasses import dataclass
 from pathlib import Path
- 
 from .model import Fact
  
 # Facts the attacker can *gain*. All other predicates are network facts from the knowledge graph.
 PRIVILEGES = {"execCode", "impersonate", "admin", "readData"}
- 
  
 @dataclass(frozen=True)
 class Rule:
@@ -20,7 +17,6 @@ class Rule:
     def variables(self) -> set[str]:
         terms = [t for f in (*self.requires, self.gains) for t in f[1:]]
         return {t[1:] for t in terms if t.startswith("?")}
- 
  
 def substitute(fact: Fact, bindings: dict[str, str]) -> Fact:
     # Replaces ?vars in a fact pattern with bound values.
@@ -78,7 +74,6 @@ UNSTRUCT_RULES: dict[str, list] = {
     ],
 }
  
- 
 def build_rules(unstruct: dict[str, list]) -> dict[str, Rule]:
     # Format -> {"name": [requires, gains, description]} into -> {"name": Rule}
     rules: dict[str, Rule] = {}
@@ -102,19 +97,15 @@ def build_rules(unstruct: dict[str, list]) -> dict[str, Rule]:
         rules[name] = rule
     return rules
  
- 
 RULES: dict[str, Rule] = build_rules(UNSTRUCT_RULES)
- 
  
 def load_rules_json(path: str | Path) -> dict[str, Rule]:
     data = json.loads(Path(path).read_text())
     return build_rules(data["rules"])
  
- 
 def format_fact(fact: Fact) -> str:
     # Write a fact or pattern as predicate(arg1, arg2, ...), e.g. runs(?b, ?sw)
     return f"{fact[0]}({', '.join(fact[1:])})"
-
 
 def describe_rules(rules: dict[str, Rule] = RULES) -> str:
     # Rule catalog as text for agent prompts

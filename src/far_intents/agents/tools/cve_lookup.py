@@ -1,16 +1,7 @@
-"""lookup_cves: search the frozen CVE feed by CPE."""
 from ._clients import feed
 
-
 def lookup_cves(cpe: str) -> dict:
-    """Look up known vulnerabilities for one software component in the frozen CVE feed.
-
-    Args:
-        cpe: the component's CPE 2.3 string, exactly as stored on its Software node in the graph,
-             e.g. "cpe:2.3:a:apache:log4j:2.14.1:*:*:*:*:*:*:*".
-    Returns matching CVEs with id, effect (rce = remote code execution, lpe = local privilege escalation, ...),
-    CVSS score, and a summary. An empty list means no known CVEs for that exact version.
-    """
+    # Look up known vulnerabilities for a software component in the frozen CVE feed. 
     try:
         _, _, _, vendor, product, version, *_ = cpe.split(":")
     except ValueError:

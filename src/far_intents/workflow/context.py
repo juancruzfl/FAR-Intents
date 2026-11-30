@@ -1,6 +1,5 @@
 import time
 from dataclasses import dataclass, field
-
 from far_intents.core.model import Fact, Intent, Quote, Verdict
 
 # Stores accepted paths
@@ -20,7 +19,6 @@ class Collector:
 
         store[key] = {"quote": quote.model_dump(), "verdict": verdict.model_dump()}
         return True
-
 
 @dataclass
 class RunContext:
@@ -47,14 +45,11 @@ class RunContext:
             "quote": quote.model_dump() if isinstance(quote, Quote) else quote,
         })
 
-
 _current: RunContext | None = None
-
 
 def set_run_context(ctx: RunContext) -> None:
     global _current
     _current = ctx
-
 
 def get_run_context() -> RunContext:
     if _current is None:

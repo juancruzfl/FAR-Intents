@@ -1,29 +1,23 @@
 from __future__ import annotations
-
 from .model import Fact, Intent, Quote, StepResult, Verdict
 from .rules import PRIVILEGES, RULES, Rule, substitute
 
-
 def fmt(fact: Fact) -> str:
     return f"{fact[0]}({', '.join(fact[1:])})"
-
 
 def step_key(rule: str, bindings: dict[str, str]) -> str:
     # Gives a catalog step its identiy
     return f"{rule}[{','.join(f'{k}={v}' for k, v in sorted(bindings.items()))}]"
 
-
 def novel_key(requires: list[Fact], gain: Fact) -> str:
     # Gives a novel step a key based on its idenity, from what it needs and gains
     return f"novel[{'|'.join(sorted(fmt(f) for f in requires))}=>{fmt(gain)}]"
-
 
 def _check(fact: Fact, state: set[Fact], facts: set[Fact]) -> str | None:
     if fact[0] in PRIVILEGES:
         return None if fact in state else f"attacker does not hold {fmt(fact)} at this point"
 
     return None if fact in facts else f"knowledge graph has no fact {fmt(fact)}"
-
 
 def verify(quote: Quote, intent: Intent, facts: set[Fact], rules: dict[str, Rule] = RULES, max_novel_steps: int | None = None) -> Verdict:
     # whole quote checks to ensure no invalid quotes get checked/hard stopped

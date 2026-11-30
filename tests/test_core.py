@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-
 from far_intents.core.enumerate_paths import enumerate_attack_graph
 from far_intents.core.model import Intent, Quote
 from far_intents.core.verifier import verify
@@ -10,15 +9,12 @@ FACTS = {tuple(f) for f in json.loads((ROOT / "tests/seed_facts.json").read_text
 INTENTS = {p.stem.split("_")[0]: Intent.model_validate_json(p.read_text()) for p in (ROOT / "intents").glob("*.json")}
 I1 = INTENTS["int-001"]
 
-
 def q(steps, intent_id="int-001"):
     return {"quote_id": "q", "agent_id": "test", "intent_id": intent_id, "steps": steps}
-
 
 BLE = {"rule": "ble_impersonation", "bindings": {"a": "BLE Range", "w": "Vitalink Wearable"}}
 INJ = {"rule": "data_injection", "bindings": {"w": "Vitalink Wearable", "b": "Mobile App"}}
 CREDS = {"rule": "stolen_credentials", "bindings": {"h": "Mobile App", "acct": "Backend Admin", "t": "Cloud Backend"}}
-
 
 def check(name, cond):
     print(("PASS " if cond else "FAIL ") + name)
