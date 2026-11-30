@@ -1,0 +1,292 @@
+[
+ [
+  "reachable",
+  "BLE Range",
+  "Vitalink Wearable",
+  "BLE"
+ ],
+ [
+  "reachable",
+  "Physical Access",
+  "Vitalink Wearable",
+  "UART"
+ ],
+ [
+  "reachable",
+  "Mobile App",
+  "Vitalink Wearable",
+  "BLE"
+ ],
+ [
+  "reachable",
+  "Home LAN",
+  "Router",
+  "HTTP"
+ ],
+ [
+  "reachable",
+  "Internet",
+  "Router",
+  "HTTP"
+ ],
+ [
+  "reachable",
+  "Mobile App",
+  "Cloud Backend",
+  "HTTPS"
+ ],
+ [
+  "reachable",
+  "Internet",
+  "Cloud Backend",
+  "HTTPS"
+ ],
+ [
+  "reachable",
+  "Internet",
+  "Web Dashboard",
+  "HTTPS"
+ ],
+ [
+  "reachable",
+  "Web Dashboard",
+  "Cloud Backend",
+  "HTTPS"
+ ],
+ [
+  "reachable",
+  "Cloud Backend",
+  "Cloud Storage",
+  "HTTPS"
+ ],
+ [
+  "reachable",
+  "Web Dashboard",
+  "Cloud Storage",
+  "HTTPS"
+ ],
+ [
+  "sends_data",
+  "Vitalink Wearable",
+  "Mobile App"
+ ],
+ [
+  "sends_data",
+  "Mobile App",
+  "Cloud Backend"
+ ],
+ [
+  "sends_data",
+  "Cloud Backend",
+  "Mobile App"
+ ],
+ [
+  "sends_data",
+  "Cloud Backend",
+  "Cloud Storage"
+ ],
+ [
+  "sends_data",
+  "Cloud Storage",
+  "Cloud Backend"
+ ],
+ [
+  "sends_data",
+  "Web Dashboard",
+  "Cloud Backend"
+ ],
+ [
+  "sends_data",
+  "Cloud Backend",
+  "Web Dashboard"
+ ],
+ [
+  "runs",
+  "Vitalink Wearable",
+  "vitalink-fw@1.2.0"
+ ],
+ [
+  "runs",
+  "Vitalink Wearable",
+  "mbedtls@2.16.0"
+ ],
+ [
+  "runs",
+  "Mobile App",
+  "vitalink-app@3.4.1"
+ ],
+ [
+  "runs",
+  "Router",
+  "openwrt@19.07.0"
+ ],
+ [
+  "runs",
+  "Cloud Backend",
+  "vitalink-api@2.0.0"
+ ],
+ [
+  "runs",
+  "Cloud Backend",
+  "log4j@2.14.1"
+ ],
+ [
+  "runs",
+  "Cloud Backend",
+  "linux_kernel@5.4.0"
+ ],
+ [
+  "runs",
+  "Web Dashboard",
+  "jquery@3.4.1"
+ ],
+ [
+  "pairing",
+  "Vitalink Wearable",
+  "just_works"
+ ],
+ [
+  "input_validation",
+  "Mobile App",
+  "none"
+ ],
+ [
+  "input_validation",
+  "Cloud Backend",
+  "partial"
+ ],
+ [
+  "debug_port",
+  "Vitalink Wearable",
+  "UART"
+ ],
+ [
+  "pushes_update",
+  "Mobile App",
+  "Vitalink Wearable",
+  "unsigned"
+ ],
+ [
+  "has_account",
+  "Cloud Backend",
+  "Backend Admin"
+ ],
+ [
+  "has_account",
+  "Router",
+  "Router Admin"
+ ],
+ [
+  "has_account",
+  "Web Dashboard",
+  "Dashboard User"
+ ],
+ [
+  "account_privilege",
+  "Backend Admin",
+  "admin"
+ ],
+ [
+  "account_privilege",
+  "Router Admin",
+  "admin"
+ ],
+ [
+  "account_privilege",
+  "Dashboard User",
+  "user"
+ ],
+ [
+  "account_privilege",
+  "Storage Role",
+  "read_write"
+ ],
+ [
+  "account_privilege",
+  "Storage Read Key",
+  "read"
+ ],
+ [
+  "default_password",
+  "Router Admin"
+ ],
+ [
+  "stores_credential",
+  "Mobile App",
+  "Backend Admin"
+ ],
+ [
+  "stores_credential",
+  "Web Dashboard",
+  "Storage Read Key"
+ ],
+ [
+  "can_assume",
+  "Cloud Backend",
+  "Storage Role"
+ ],
+ [
+  "grants",
+  "Storage Role",
+  "Cloud Storage",
+  "read_write"
+ ],
+ [
+  "grants",
+  "Storage Read Key",
+  "Cloud Storage",
+  "read"
+ ],
+ [
+  "stores",
+  "Cloud Storage",
+  "Heart Rate History",
+  "encrypted"
+ ],
+ [
+  "stores",
+  "Mobile App",
+  "Heart Rate History",
+  "unencrypted"
+ ],
+ [
+  "cve_effect",
+  "CVE-2020-11022",
+  "xss"
+ ],
+ [
+  "cve_effect",
+  "CVE-2020-7982",
+  "package_tampering"
+ ],
+ [
+  "cve_effect",
+  "CVE-2021-22555",
+  "lpe"
+ ],
+ [
+  "cve_effect",
+  "CVE-2021-44228",
+  "rce"
+ ],
+ [
+  "vulnerable",
+  "jquery@3.4.1",
+  "CVE-2020-11022"
+ ],
+ [
+  "vulnerable",
+  "linux_kernel@5.4.0",
+  "CVE-2021-22555"
+ ],
+ [
+  "vulnerable",
+  "log4j@2.14.1",
+  "CVE-2021-44228"
+ ],
+ [
+  "vulnerable",
+  "openwrt@19.07.0",
+  "CVE-2020-7982"
+ ]
+]

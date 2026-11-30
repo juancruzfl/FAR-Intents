@@ -1,0 +1,7 @@
+{
+  "intent_id": "int-001",
+  "description": "An attacker within BLE range of the wearable gains admin on the cloud backend.",
+  "start_state": [["execCode", "BLE Range"]],
+  "goal": ["admin", "Cloud Backend"],
+  "constraints": {"max_steps": 6, "forbidden_rules": []}
+}
