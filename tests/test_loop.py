@@ -21,7 +21,6 @@ LPE = {"rule": "local_priv_esc", "bindings": {"h": "Cloud Backend", "sw": "linux
 def quote(steps, n): 
     return {"quote_id": f"q{n}", "agent_id": "fake", "intent_id": "int-001", "steps": steps}
 
-
 prompts_seen = []
 
 # round 1: a hallucination; round 2+: the creds path

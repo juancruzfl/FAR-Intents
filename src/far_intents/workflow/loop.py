@@ -13,6 +13,10 @@ from far_intents.workflow.context import RunContext
 
 # Async prober function that takes a prompt and returns the agents final text
 Prober = Callable[[str], Awaitable[str]]
+OUTPUT_INSTRUCTIONS = """Explore the knowledge graph with your tools, then reply with ONLY a JSON list of 0-3 quotes:
+[{"quote_id": "...", "agent_id": "...", "intent_id": "INTENT_ID",
+  "steps": [{"rule": "...", "bindings": {"var": "entity"}, "rationale": "..."}]}]
+Return [] if you cannot find a new path."""
 
 def submit(raw: dict, ctx: RunContext, retry: bool, source: str) -> dict:
     # Budget -> parse -> verify -> dedup -> log. Returns the verdict summary.
