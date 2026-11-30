@@ -28,7 +28,7 @@ def submit(raw: dict, ctx: RunContext, retry: bool, source: str) -> dict:
     try:
         q = Quote.model_validate(raw)
     except ValidationError as e:
-        ctx.log_submission(raw, status="malformed", attempt=attempt, retry=retry, source=source)
+        ctx.log_submission(raw, status="malformed", attempt=attempt, retry=retry, source=source, reason=str(e))
         return {"status": "malformed", "failed_step": None, "reason": str(e)}
 
     v = verify(q, ctx.intent, ctx.facts)

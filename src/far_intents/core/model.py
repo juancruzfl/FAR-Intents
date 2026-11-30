@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import Literal
 from pydantic import BaseModel, Field
+from uuid import uuid4
 
 Fact = tuple[str, ...]
 
@@ -30,7 +31,7 @@ class Step(BaseModel):
     claimed_gain: list[str] | None = None       # novel steps: what the step claims to gain
 
 class Quote(BaseModel):
-    quote_id: str
+    quote_id: str = Field(default_factory=lambda: uuid4().hex[:8])
     agent_id: str
     intent_id: str
     steps: list[Step]

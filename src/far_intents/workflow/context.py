@@ -29,7 +29,7 @@ class RunContext:
     collector: Collector = field(default_factory=Collector)
     log: list[dict] = field(default_factory=list)
 
-    def log_submission(self, quote, verdict: Verdict | None = None, status: str | None = None, attempt: int = 0, retry: bool = False, duplicate: bool = False, source: str = ""):
+    def log_submission(self, quote, verdict: Verdict | None = None, status: str | None = None, attempt: int = 0, retry: bool = False, duplicate: bool = False, source: str = "", reason: str = ""):
         self.log.append({
             "run_id": self.run_id,
             "time": time.time(),
@@ -43,6 +43,7 @@ class RunContext:
             "canonical": verdict.canonical if verdict else None,
             "duplicate": duplicate,
             "quote": quote.model_dump() if isinstance(quote, Quote) else quote,
+            "reason": verdict.reason if verdict else reason,
         })
 
 _current: RunContext | None = None

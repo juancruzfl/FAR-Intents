@@ -35,7 +35,7 @@ test:  ## Run the tests (no Neo4j or LLM needed)
 	uv run python tests/test_loop.py
 
 single:  ## Single agent, e.g.: make single INTENT=int-002 REPEAT=2
-	uv run python scripts/run_trial.py --approach single --intent $(INTENT) --repeat $(REPEAT)
+	uv run python scripts/run_single_agent_trial.py --approach single --intent $(INTENT) --repeat $(REPEAT)
 
 far:  ## FAR Intents, e.g.: make far INTENT=int-002 REPEAT=2
 	uv run python scripts/run_trial.py --approach far --intent $(INTENT) --repeat $(REPEAT)
