@@ -12,6 +12,7 @@ from far_intents.agents.prompts import BASE_INSTRUCTION
 from far_intents.agents.tools import lookup_cves, run_cypher, submit_quote  
 from far_intents.core.rules import describe_rules  
 from far_intents.workflow.context import RunContext  
+from far_intents.workflow.loop import facts_block
 
 APP_NAME = "far_intents"
 
@@ -33,6 +34,7 @@ def build_task_message(ctx: RunContext) -> str:
     # Same intent and rule catalog the probers receive (without the board/feedback/specialty).
     sections = [
         "INTENT (the outcome to achieve, not the route):\n" + ctx.intent.model_dump_json(indent=2),
+        facts_block(ctx),
         "RULE CATALOG (each step of a path must use one of these, or be declared as a novel technique):\n"
         + describe_rules(),
         f'Use "intent_id": "{ctx.intent.intent_id}" and "agent_id": "single_agent" in every quote.',

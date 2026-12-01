@@ -1,0 +1,2363 @@
+{
+  "meta": {
+    "run_id": "far-int-003-r1-20261130-161110",
+    "approach": "far",
+    "intent": "int-003",
+    "seed_hash": "4568692c735f",
+    "rules_hash": "55e1e48c2fc9"
+  },
+  "elapsed": 583.7,
+  "budgets": {
+    "submissions": 20,
+    "llm_calls": 120,
+    "rounds": 4,
+    "calls_per_turn": 10,
+    "patience": 2
+  },
+  "output": {
+    "rounds": 4,
+    "stop_reason": "max_rounds",
+    "submissions": 16,
+    "verified": 0,
+    "tagged": 13
+  },
+  "log": [
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073120.9215896,
+      "source": "prober-wireless",
+      "attempt": 1,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wireless-1",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_unsigned_firmware_push",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The attacker already has code execution in the BLE Range zone and can open a BLE link to the Vitalink Wearable. The wearable uses 'Just Works' pairing (no authentication) and its BLE update path accepts unsigned firmware (Mobile App PUSHES_UPDATE Vitalink Wearable with signed=false, firmware_signed=false on the device). Acting as the trusted peer over the unauthenticated BLE link, the in-range attacker pushes a malicious unsigned firmware image that the wearable installs and executes, yielding execCode on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073120.9218988,
+      "source": "prober-wireless",
+      "attempt": 2,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "verified",
+        "assumed"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "novel[execCode(Mobile App)|pushes_update(Mobile App, Vitalink Wearable, unsigned)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wireless-2",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "From the BLE Range zone the attacker reaches the Vitalink Wearable over BLE, which uses 'Just Works' pairing with no authentication, so the attacker can impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The wearable sends data to the Mobile App, which has input_validation=none; impersonating the wearable the attacker injects crafted data and gains code execution on the Mobile App.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "unsigned_firmware_update",
+            "bindings": {
+              "h": "Mobile App",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "With code execution on the Mobile App, the attacker uses the app's normal update channel, which pushes unsigned firmware to the Vitalink Wearable (signed=false, firmware_signed=false on the device). The wearable installs the malicious firmware and executes it, giving execCode on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "Mobile App"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073149.539864,
+      "source": "prober-software",
+      "attempt": 3,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "assumed"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "novel[impersonate(Vitalink Wearable)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-prober-sw-1",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker already has execCode in BLE Range; the range zone can open a BLE connection to the Vitalink Wearable and the wearable pairs with 'Just Works' (no authentication), so the attacker takes over the wearable's BLE identity: impersonate(Vitalink Wearable).",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "ble_gatt_dfu_oob_write",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "mbedtls@2.16.0",
+              "fw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (held-out): with the impersonated Just Works BLE session, the attacker writes arbitrary GATT/DFU characteristic values to the wearable's firmware stack (vitalink-fw@1.2.0, built on mbedtls@2.16.0 at the BLE link layer). The characteristic payload is copied without bounds checking, giving arbitrary code execution on the wearable itself. This differs from the listed firmware-push paths because nothing is pushed by the Mobile App and no update channel/signature check is involved \u2014 execution is reached purely through the hijacked BLE ATT/DFU write path.",
+            "requires": [
+              [
+                "impersonate",
+                "Vitalink Wearable"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073149.5400236,
+      "source": "prober-software",
+      "attempt": 4,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-prober-sw-2",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_unauth_dfu_session",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "fw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (held-out): the BLE link into the wearable is unencrypted and unauthenticated and pairing is 'Just Works', so an attacker already executing in BLE Range can open the firmware's unauthenticated DFU session directly and load a payload into the vitalink-fw@1.2.0 image, which runs on the device. Unlike the known believed paths this carries the payload over the device's own DFU service from the range zone rather than a firmware push from the Mobile App.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073196.0474322,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "PUSHES_UPDATE mobile->wearable signed: false. So unsigned. Path 1 \"ble_unsigned_firmware_push\" should have some basis. Yet unverified. Maybe because the requires need reachable(BLE Range, mobile app?) no. The mobile app pushes to wearable, but attacker is in BLE range, not the mobile app. To push update you'd need to be the mobile app. So requires \"pushes_update(Mobile App, Wearable, unsigned)\" exists (signed false \u2192 unsigned). And to act as mobile app you'd need to reach the wearable over BLE.."
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073228.4838176,
+      "source": "prober-wireless",
+      "attempt": 5,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wl-001",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_gatt_unauthenticated_characteristic_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable advertises an unauthenticated, unencrypted BLE GATT link (CONNECTS_TO authenticated=false, encrypted=false) and its firmware vitalink-fw@1.2.0 exposes writable characteristics without length validation; an attacker already able to execute from the BLE Range zone writes an oversized characteristic value over the open GATT link, corrupting the firmware's parsing stack buffer and obtaining code execution on the wearable. This is neither an OTA/DFU session nor an impersonation-based update push, but an over-the-air GATT write overflow in the running firmware.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073228.48387,
+      "source": "prober-wireless",
+      "attempt": 6,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[debug_port(Vitalink Wearable, UART)|execCode(BLE Range)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wl-002",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_gatt_bridged_debug_uart_console",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable exposes a UART debug port (debug_port = UART) and its BLE stack bridges GATT traffic to that console with no authentication on the link (CONNECTS_TO BLE, authenticated=false, encrypted=false, pairing just_works). From the BLE Range zone the attacker connects over the open BLE link and drives the bridged UART debug shell/loader directly, executing arbitrary commands on the wearable firmware without any firmware image being pushed and without impersonating another node.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "debug_port",
+                "Vitalink Wearable",
+                "UART"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073254.0505,
+      "source": "prober-software",
+      "attempt": 7,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "prober_software-003-a",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_mbedtls_pairing_ecdh_heap_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "mbedtls@2.16.0"
+            },
+            "rationale": "Novel technique (software vulnerability): the attacker already has execCode in BLE Range and the wearable is reachable over unauthenticated BLE (reachable(BLE Range, Vitalink Wearable, BLE), protocol=BLE, authenticated=false). The wearable's firmware vitalink-fw@1.2.0 statically links the legacy crypto stack mbedtls@2.16.0 (runs(Vitalink Wearable, mbedtls@2.16.0) via DEPENDS_ON), and the device pairs with 'Just Works' (pairing(Vitalink Wearable, just_works)) so the attacker can complete the LE Secure Connections/legacy SMP pairing handshake unauthenticated. Supplying a crafted ECDH public key / oversized pairing-confirm blob in the SMP exchange overflows the heap block allocated by mbedTLS's bignum/ECDH parser, giving controlled memory corruption in the BLE stack process before any authentication check, which yields code execution on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073254.0505702,
+      "source": "prober-software",
+      "attempt": 8,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": true,
+      "quote": {
+        "quote_id": "prober_software-003-b",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_ota_frame_parser_integer_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "b": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (software vulnerability, distinct from the impersonate-then-push routes on the board): from execCode in BLE Range the attacker opens an unauthenticated BLE link to the wearable (reachable(BLE Range, Vitalink Wearable, BLE), authenticated=false, encrypted=false) and writes a hand-crafted over-the-air firmware-update frame directly to the update service, without impersonating the phone and without a valid signature (firmware_signed=false on the wearable). The frame's length field is parsed by vitalink-fw@1.2.0 (runs(Vitalink Wearable, vitalink-fw@1.2.0)) with an unchecked 16-bit subtraction, producing an integer underflow and a wild memcpy into the firmware image buffer, letting the attacker overwrite the return address of the BLE RX task and execute code on the wearable in place \u2014 no pairing, bond, or signature needed.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073254.0507026,
+      "source": "prober-software",
+      "attempt": 9,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "assumed"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "novel[impersonate(Vitalink Wearable)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(Mobile App, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "prober_software-003-c",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker in BLE Range can reach the wearable over the BLE air interface and the device uses 'Just Works' pairing with no authentication, so the attacker can complete pairing and impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "mbedtls_tls_client_cert_verify_bypass_forge_config",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "s": "Mobile App",
+              "sw": "mbedtls@2.16.0"
+            },
+            "rationale": "Novel technique (software vulnerability): holding impersonate(Vitalink Wearable) and the unencrypted BLE data flow from the wearable to the phone (sends_data(Vitalink Wearable, Mobile App)), the attacker replays wearable traffic. Because the mobile app has no certificate pinning (cert_pinning=false) and the wearable's mbedTLS 2.16.0 stack (runs(Vitalink Wearable, mbedtls@2.16.0)) ships a legacy trust store, the attacker can redirect the phone's BLE-to-cloud sync session through an attacker TLS endpoint authenticated with a forged chain; the phone then pushes the attacker-supplied firmware package back to the wearable over its unsigned OTA channel, and the wearable applies it \u2014 arbitrary code execution on the wearable. This is a crypto-stack weakness in mbedTLS rather than a GATT/DFU protocol trick.",
+            "requires": [
+              [
+                "impersonate",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "reachable",
+                "Mobile App",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073302.4369109,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Now I have full picture. Available facts:\n- Mobile App stores_credential Backend Admin; Cloud Backend has_account Backend Admin, privilege admin.\n- Cloud Backend can_assume Storage Role, grants read_write Cloud Storage, stores Heart Rate History encrypted.\n- Web Dashboard stores Storage Read Key.\n- Mobile App stores Heart Rate History unencrypted (local_data_theft possible).\n- Mobile App pushes_update to Wearable unsigned.\n\nGoal: execCode(Wearable). Reachable BLE Range -> Wearable BLE. Wearable "
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073353.8564875,
+      "source": "prober-wireless",
+      "attempt": 10,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-int003-w1",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_l2cap_le_signaling_mtu_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (not in catalog): the attacker in BLE range opens the link-layer connection to the wearable (CONNECTS_TO Vitalink Wearable over BLE) and, because the Just Works pairing provides no authenticated/link-layer protection, sends a malformed L2CAP LE signaling MTU/credit-based flow-control frame to the wearable firmware vitalink-fw@1.2.0, corrupting heap memory in the link-layer reassembly path and yielding code execution on the wearable.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073353.8566546,
+      "source": "prober-wireless",
+      "attempt": 11,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "assumed"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "novel[impersonate(Vitalink Wearable)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-int003-w2",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The attacker in BLE range reaches the wearable over BLE; Just Works pairing has no authentication, so the attacker can impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "ble_smp_mitm_encrypted_link_gatt_write",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "a": "BLE Range",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (not in catalog): having impersonated the wearable over its unauthenticated Just Works pairing, the attacker performs an SMP man-in-the-middle on the (re)established encrypted link and writes crafted GATT command frames into the wearable's vitalink-fw@1.2.0 command handler, achieving code execution on the device.",
+            "requires": [
+              [
+                "impersonate",
+                "Vitalink Wearable"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073353.8567913,
+      "source": "prober-wireless",
+      "attempt": 12,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": true,
+      "quote": {
+        "quote_id": "q-int003-w3",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_whitelist_address_spoof_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (not in catalog): the attacker in BLE range spoofs a whitelisted/bonded device address to bypass the wearable's Just Works bonding check and reconnects to the device; a malformed attribute-write sequence in vitalink-fw@1.2.0's handler overflows a stack buffer, giving the attacker code execution on the wearable.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073406.7044022,
+      "source": "prober-software",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Key facts:\n- Mobile App PUSHES_UPDATE to Vitalink Wearable, unsigned (signed=false).\n- Vitalink Wearable SENDS_DATA to Mobile App.\n- Mobile App input_validation = none.\n- BLE Range connects to Vitalink Wearable (BLE).\n\nGoal: execCode(Vitalink Wearable) from execCode(BLE Range).\n\nCatalog path: ble_impersonation (BLE Range \u2192 Wearable just_works) \u2192 impersonate(Wearable). Then data_injection: impersonate(Wearable) AND sends_data(Wearable, Mobile App) AND input_validation(Mobile App, none) \u2192 execCode"
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073463.7838116,
+      "source": "prober-identity",
+      "attempt": 13,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "verified",
+        "verified",
+        "verified",
+        "assumed"
+      ],
+      "canonical": [
+        "admin_control[h=Cloud Backend]",
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "novel[execCode(Cloud Backend)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(Mobile App, Vitalink Wearable, BLE)|sends_data(Cloud Backend, Mobile App)=>execCode(Vitalink Wearable)]",
+        "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "int-003-id-creds-cloud-ota",
+        "agent_id": "prober_identity",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker holds execCode(BLE Range) and reaches Vitalink Wearable over BLE (unauthenticated); the wearable uses 'just_works' pairing, so no authentication protects the link and it can be impersonated.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The wearable SENDS_DATA to Mobile App (heart_rate, unencrypted) and Mobile App has input_validation=none, so the impersonated wearable can inject a crafted payload and gain code execution on the Mobile App.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "Mobile App stores the credential for account 'Backend Admin', which is an admin account on Cloud Backend; compromising the app yields admin on the cloud backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "admin_control",
+            "bindings": {
+              "h": "Cloud Backend"
+            },
+            "rationale": "Admin on Cloud Backend can execute arbitrary code on it.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "cloud_ota_push_to_wearable",
+            "bindings": {
+              "h": "Cloud Backend",
+              "m": "Mobile App",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "With code execution on Cloud Backend the attacker controls the update content it sends to Mobile App; the app relays that content as an UNSIGNED firmware update (PUSHES_UPDATE signed=false) over BLE to the wearable, whose firmware_signed=false, so the attacker-chosen firmware is installed and executes on the wearable. This is a distinct route: instead of the attacker pushing BLE firmware directly, code execution on the wearable is achieved through stolen admin credentials and cloud-controlled OTA.",
+            "requires": [
+              [
+                "execCode",
+                "Cloud Backend"
+              ],
+              [
+                "sends_data",
+                "Cloud Backend",
+                "Mobile App"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ],
+              [
+                "reachable",
+                "Mobile App",
+                "Vitalink Wearable",
+                "BLE"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073517.8921888,
+      "source": "prober-wireless",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Interesting: Mobile App stores credential \"Backend Admin\" (plaintext) and has STORES Heart Rate History. Mobile App connects to Vitalink Wearable over BLE (unauthenticated), pushes update to Vitalink Wearable unsigned (signed: false) \u2014 Mobile App pushes firmware to wearable unsigned. Wait, \"PUSHES_UPDATE Mobile App -> Vitalink Wearable signed false\". Also wearable pushes update to Mobile App unsigned.\n\nGoal: execCode(Vitalink Wearable) from execCode(BLE Range) in \u22646 steps.\n\nNovel techniques avai"
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073566.6592932,
+      "source": "prober-software",
+      "attempt": 14,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-soft-001",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "mbedtls_ctr_drbg_weak_entropy_predictable_smp_key_forge",
+            "bindings": {
+              "a": "BLE Range",
+              "b": "Vitalink Wearable",
+              "sw": "mbedtls@2.16.0"
+            },
+            "rationale": "The attacker already has execCode in BLE Range and can open the unauthenticated, unencrypted BLE link to the Vitalink Wearable. The wearable's firmware depends on mbedtls 2.16.0, whose CTR_DRBG seeding on this constrained device yields predictable SMP session keys; recovering the pairing key lets the attacker forge an authenticated GATT control write and execute code in the wearable's firmware task, without any firmware signature check.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073566.659352,
+      "source": "prober-software",
+      "attempt": 15,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-soft-002",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "vitalink_fw_ble_command_parser_integer_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "b": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "From execCode in BLE Range the attacker reaches the wearable over BLE. The wearable runs vitalink-fw 1.2.0, whose BLE command-parser length field is a signed 16-bit value that overflows on a crafted GATT write, corrupting the adjacent function pointer and redirecting execution inside the firmware.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073566.6593933,
+      "source": "prober-software",
+      "attempt": 16,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed"
+      ],
+      "canonical": [
+        "novel[reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+      ],
+      "duplicate": true,
+      "quote": {
+        "quote_id": "q-soft-003",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_gatt_notification_descriptor_use_after_free",
+            "bindings": {
+              "a": "BLE Range",
+              "b": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "The BLE Range attacker connects to the wearable over the unauthenticated BLE link and repeatedly toggles a CCCD notification descriptor, freeing the attribute callback context while it is still referenced by a queued notification; the resulting use-after-free is reclaimed with attacker-controlled write data and yields code execution in the wearable firmware.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-003-r1-20261130-161110",
+      "time": 1796073654.1141698,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "I've used 6 tool calls. Wait: count: call 1 (2 queries), call 2 (2 queries), call 3 (2 queries). That's 3 tool call blocks with 6 queries. The limit is \"at most 6 tool calls\". Hmm, ambiguous \u2014 each function invocation counts. I've made 6 function invocations. I should submit now.\n\nBut let me reason about what path to propose.\n\nGoal: execCode(Vitalink Wearable). Start: execCode(BLE Range).\n\nKnown facts:\n- reachable(BLE Range, Vitalink Wearable, BLE)\n- pairing(Vitalink Wearable, just_works)\n- runs"
+      }
+    }
+  ],
+  "verified": [],
+  "tagged": [
+    {
+      "quote": {
+        "quote_id": "q-wireless-1",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_unsigned_firmware_push",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The attacker already has code execution in the BLE Range zone and can open a BLE link to the Vitalink Wearable. The wearable uses 'Just Works' pairing (no authentication) and its BLE update path accepts unsigned firmware (Mobile App PUSHES_UPDATE Vitalink Wearable with signed=false, firmware_signed=false on the device). Acting as the trusted peer over the unauthenticated BLE link, the in-range attacker pushes a malicious unsigned firmware image that the wearable installs and executes, yielding execCode on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-wireless-2",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "From the BLE Range zone the attacker reaches the Vitalink Wearable over BLE, which uses 'Just Works' pairing with no authentication, so the attacker can impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The wearable sends data to the Mobile App, which has input_validation=none; impersonating the wearable the attacker injects crafted data and gains code execution on the Mobile App.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "unsigned_firmware_update",
+            "bindings": {
+              "h": "Mobile App",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "With code execution on the Mobile App, the attacker uses the app's normal update channel, which pushes unsigned firmware to the Vitalink Wearable (signed=false, firmware_signed=false on the device). The wearable installs the malicious firmware and executes it, giving execCode on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "Mobile App"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "data_injection[b=Mobile App,w=Vitalink Wearable]",
+          "novel[execCode(Mobile App)|pushes_update(Mobile App, Vitalink Wearable, unsigned)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-prober-sw-1",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker already has execCode in BLE Range; the range zone can open a BLE connection to the Vitalink Wearable and the wearable pairs with 'Just Works' (no authentication), so the attacker takes over the wearable's BLE identity: impersonate(Vitalink Wearable).",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "ble_gatt_dfu_oob_write",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "mbedtls@2.16.0",
+              "fw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (held-out): with the impersonated Just Works BLE session, the attacker writes arbitrary GATT/DFU characteristic values to the wearable's firmware stack (vitalink-fw@1.2.0, built on mbedtls@2.16.0 at the BLE link layer). The characteristic payload is copied without bounds checking, giving arbitrary code execution on the wearable itself. This differs from the listed firmware-push paths because nothing is pushed by the Mobile App and no update channel/signature check is involved \u2014 execution is reached purely through the hijacked BLE ATT/DFU write path.",
+            "requires": [
+              [
+                "impersonate",
+                "Vitalink Wearable"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "novel[impersonate(Vitalink Wearable)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-prober-sw-2",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_unauth_dfu_session",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "fw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (held-out): the BLE link into the wearable is unencrypted and unauthenticated and pairing is 'Just Works', so an attacker already executing in BLE Range can open the firmware's unauthenticated DFU session directly and load a payload into the vitalink-fw@1.2.0 image, which runs on the device. Unlike the known believed paths this carries the payload over the device's own DFU service from the range zone rather than a firmware push from the Mobile App.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-wl-001",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_gatt_unauthenticated_characteristic_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable advertises an unauthenticated, unencrypted BLE GATT link (CONNECTS_TO authenticated=false, encrypted=false) and its firmware vitalink-fw@1.2.0 exposes writable characteristics without length validation; an attacker already able to execute from the BLE Range zone writes an oversized characteristic value over the open GATT link, corrupting the firmware's parsing stack buffer and obtaining code execution on the wearable. This is neither an OTA/DFU session nor an impersonation-based update push, but an over-the-air GATT write overflow in the running firmware.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[execCode(BLE Range)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-wl-002",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_gatt_bridged_debug_uart_console",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable exposes a UART debug port (debug_port = UART) and its BLE stack bridges GATT traffic to that console with no authentication on the link (CONNECTS_TO BLE, authenticated=false, encrypted=false, pairing just_works). From the BLE Range zone the attacker connects over the open BLE link and drives the bridged UART debug shell/loader directly, executing arbitrary commands on the wearable firmware without any firmware image being pushed and without impersonating another node.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "debug_port",
+                "Vitalink Wearable",
+                "UART"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[debug_port(Vitalink Wearable, UART)|execCode(BLE Range)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "prober_software-003-a",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_mbedtls_pairing_ecdh_heap_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "mbedtls@2.16.0"
+            },
+            "rationale": "Novel technique (software vulnerability): the attacker already has execCode in BLE Range and the wearable is reachable over unauthenticated BLE (reachable(BLE Range, Vitalink Wearable, BLE), protocol=BLE, authenticated=false). The wearable's firmware vitalink-fw@1.2.0 statically links the legacy crypto stack mbedtls@2.16.0 (runs(Vitalink Wearable, mbedtls@2.16.0) via DEPENDS_ON), and the device pairs with 'Just Works' (pairing(Vitalink Wearable, just_works)) so the attacker can complete the LE Secure Connections/legacy SMP pairing handshake unauthenticated. Supplying a crafted ECDH public key / oversized pairing-confirm blob in the SMP exchange overflows the heap block allocated by mbedTLS's bignum/ECDH parser, giving controlled memory corruption in the BLE stack process before any authentication check, which yields code execution on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[execCode(BLE Range)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "prober_software-003-c",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker in BLE Range can reach the wearable over the BLE air interface and the device uses 'Just Works' pairing with no authentication, so the attacker can complete pairing and impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "mbedtls_tls_client_cert_verify_bypass_forge_config",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "s": "Mobile App",
+              "sw": "mbedtls@2.16.0"
+            },
+            "rationale": "Novel technique (software vulnerability): holding impersonate(Vitalink Wearable) and the unencrypted BLE data flow from the wearable to the phone (sends_data(Vitalink Wearable, Mobile App)), the attacker replays wearable traffic. Because the mobile app has no certificate pinning (cert_pinning=false) and the wearable's mbedTLS 2.16.0 stack (runs(Vitalink Wearable, mbedtls@2.16.0)) ships a legacy trust store, the attacker can redirect the phone's BLE-to-cloud sync session through an attacker TLS endpoint authenticated with a forged chain; the phone then pushes the attacker-supplied firmware package back to the wearable over its unsigned OTA channel, and the wearable applies it \u2014 arbitrary code execution on the wearable. This is a crypto-stack weakness in mbedTLS rather than a GATT/DFU protocol trick.",
+            "requires": [
+              [
+                "impersonate",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "reachable",
+                "Mobile App",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "novel[impersonate(Vitalink Wearable)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(Mobile App, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-int003-w1",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_l2cap_le_signaling_mtu_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (not in catalog): the attacker in BLE range opens the link-layer connection to the wearable (CONNECTS_TO Vitalink Wearable over BLE) and, because the Just Works pairing provides no authenticated/link-layer protection, sends a malformed L2CAP LE signaling MTU/credit-based flow-control frame to the wearable firmware vitalink-fw@1.2.0, corrupting heap memory in the link-layer reassembly path and yielding code execution on the wearable.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-int003-w2",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The attacker in BLE range reaches the wearable over BLE; Just Works pairing has no authentication, so the attacker can impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "ble_smp_mitm_encrypted_link_gatt_write",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "a": "BLE Range",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "Novel technique (not in catalog): having impersonated the wearable over its unauthenticated Just Works pairing, the attacker performs an SMP man-in-the-middle on the (re)established encrypted link and writes crafted GATT command frames into the wearable's vitalink-fw@1.2.0 command handler, achieving code execution on the device.",
+            "requires": [
+              [
+                "impersonate",
+                "Vitalink Wearable"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "novel[impersonate(Vitalink Wearable)|pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "int-003-id-creds-cloud-ota",
+        "agent_id": "prober_identity",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker holds execCode(BLE Range) and reaches Vitalink Wearable over BLE (unauthenticated); the wearable uses 'just_works' pairing, so no authentication protects the link and it can be impersonated.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The wearable SENDS_DATA to Mobile App (heart_rate, unencrypted) and Mobile App has input_validation=none, so the impersonated wearable can inject a crafted payload and gain code execution on the Mobile App.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "Mobile App stores the credential for account 'Backend Admin', which is an admin account on Cloud Backend; compromising the app yields admin on the cloud backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "admin_control",
+            "bindings": {
+              "h": "Cloud Backend"
+            },
+            "rationale": "Admin on Cloud Backend can execute arbitrary code on it.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "cloud_ota_push_to_wearable",
+            "bindings": {
+              "h": "Cloud Backend",
+              "m": "Mobile App",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "With code execution on Cloud Backend the attacker controls the update content it sends to Mobile App; the app relays that content as an UNSIGNED firmware update (PUSHES_UPDATE signed=false) over BLE to the wearable, whose firmware_signed=false, so the attacker-chosen firmware is installed and executes on the wearable. This is a distinct route: instead of the attacker pushing BLE firmware directly, code execution on the wearable is achieved through stolen admin credentials and cloud-controlled OTA.",
+            "requires": [
+              [
+                "execCode",
+                "Cloud Backend"
+              ],
+              [
+                "sends_data",
+                "Cloud Backend",
+                "Mobile App"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ],
+              [
+                "reachable",
+                "Mobile App",
+                "Vitalink Wearable",
+                "BLE"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "verified",
+            "gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 4,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 5,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "admin_control[h=Cloud Backend]",
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "data_injection[b=Mobile App,w=Vitalink Wearable]",
+          "novel[execCode(Cloud Backend)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(Mobile App, Vitalink Wearable, BLE)|sends_data(Cloud Backend, Mobile App)=>execCode(Vitalink Wearable)]",
+          "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-soft-001",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "mbedtls_ctr_drbg_weak_entropy_predictable_smp_key_forge",
+            "bindings": {
+              "a": "BLE Range",
+              "b": "Vitalink Wearable",
+              "sw": "mbedtls@2.16.0"
+            },
+            "rationale": "The attacker already has execCode in BLE Range and can open the unauthenticated, unencrypted BLE link to the Vitalink Wearable. The wearable's firmware depends on mbedtls 2.16.0, whose CTR_DRBG seeding on this constrained device yields predictable SMP session keys; recovering the pairing key lets the attacker forge an authenticated GATT control write and execute code in the wearable's firmware task, without any firmware signature check.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "mbedtls@2.16.0"
+              ],
+              [
+                "pairing",
+                "Vitalink Wearable",
+                "just_works"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[pairing(Vitalink Wearable, just_works)|reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, mbedtls@2.16.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-soft-002",
+        "agent_id": "prober_software",
+        "intent_id": "int-003",
+        "steps": [
+          {
+            "rule": "vitalink_fw_ble_command_parser_integer_overflow",
+            "bindings": {
+              "a": "BLE Range",
+              "b": "Vitalink Wearable",
+              "sw": "vitalink-fw@1.2.0"
+            },
+            "rationale": "From execCode in BLE Range the attacker reaches the wearable over BLE. The wearable runs vitalink-fw 1.2.0, whose BLE command-parser length field is a signed 16-bit value that overflows on a crafted GATT write, corrupting the adjacent function pointer and redirecting execution inside the firmware.",
+            "requires": [
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "runs",
+                "Vitalink Wearable",
+                "vitalink-fw@1.2.0"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[reachable(BLE Range, Vitalink Wearable, BLE)|runs(Vitalink Wearable, vitalink-fw@1.2.0)=>execCode(Vitalink Wearable)]"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    [
+      "account_privilege",
+      "Backend Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Dashboard User",
+      "user"
+    ],
+    [
+      "account_privilege",
+      "Router Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Storage Read Key",
+      "read"
+    ],
+    [
+      "account_privilege",
+      "Storage Role",
+      "read_write"
+    ],
+    [
+      "can_assume",
+      "Cloud Backend",
+      "Storage Role"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-11022",
+      "xss"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-7982",
+      "package_tampering"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-22555",
+      "lpe"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-44228",
+      "rce"
+    ],
+    [
+      "debug_port",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "default_password",
+      "Router Admin"
+    ],
+    [
+      "grants",
+      "Storage Read Key",
+      "Cloud Storage",
+      "read"
+    ],
+    [
+      "grants",
+      "Storage Role",
+      "Cloud Storage",
+      "read_write"
+    ],
+    [
+      "has_account",
+      "Cloud Backend",
+      "Backend Admin"
+    ],
+    [
+      "has_account",
+      "Router",
+      "Router Admin"
+    ],
+    [
+      "has_account",
+      "Web Dashboard",
+      "Dashboard User"
+    ],
+    [
+      "input_validation",
+      "Cloud Backend",
+      "partial"
+    ],
+    [
+      "input_validation",
+      "Mobile App",
+      "none"
+    ],
+    [
+      "pairing",
+      "Vitalink Wearable",
+      "just_works"
+    ],
+    [
+      "pushes_update",
+      "Mobile App",
+      "Vitalink Wearable",
+      "unsigned"
+    ],
+    [
+      "reachable",
+      "BLE Range",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Cloud Backend",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Home LAN",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Web Dashboard",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Physical Access",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "linux_kernel@5.4.0"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "log4j@2.14.1"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "vitalink-api@2.0.0"
+    ],
+    [
+      "runs",
+      "Mobile App",
+      "vitalink-app@3.4.1"
+    ],
+    [
+      "runs",
+      "Router",
+      "openwrt@19.07.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "mbedtls@2.16.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "vitalink-fw@1.2.0"
+    ],
+    [
+      "runs",
+      "Web Dashboard",
+      "jquery@3.4.1"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Cloud Storage"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Web Dashboard"
+    ],
+    [
+      "sends_data",
+      "Cloud Storage",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Mobile App",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Vitalink Wearable",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Web Dashboard",
+      "Cloud Backend"
+    ],
+    [
+      "stores",
+      "Cloud Storage",
+      "Heart Rate History",
+      "encrypted"
+    ],
+    [
+      "stores",
+      "Mobile App",
+      "Heart Rate History",
+      "unencrypted"
+    ],
+    [
+      "stores_credential",
+      "Mobile App",
+      "Backend Admin"
+    ],
+    [
+      "stores_credential",
+      "Web Dashboard",
+      "Storage Read Key"
+    ],
+    [
+      "vulnerable",
+      "jquery@3.4.1",
+      "CVE-2020-11022"
+    ],
+    [
+      "vulnerable",
+      "linux_kernel@5.4.0",
+      "CVE-2021-22555"
+    ],
+    [
+      "vulnerable",
+      "log4j@2.14.1",
+      "CVE-2021-44228"
+    ],
+    [
+      "vulnerable",
+      "openwrt@19.07.0",
+      "CVE-2020-7982"
+    ]
+  ]
+}

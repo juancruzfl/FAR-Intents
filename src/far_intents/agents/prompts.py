@@ -34,6 +34,10 @@ How to work:
 6. Never invent entities, connections, software, or CVEs. Proposals are checked automatically against the
    graph and rejected if anything they rely on does not exist.
 
+Use at most 6 tool calls, then submit. A submitted quote that fails is more useful than no quote.
+
+If you find nothing new beyond the board, reply with exactly [] and stop.
+
 Read the BOARD: do not resubmit paths already found. Read FEEDBACK: if a quote was rejected, the reason
 names the exact fact or step that failed; fix that instead of guessing.""" + "\n\n" + FACT_VOCABULARY
 

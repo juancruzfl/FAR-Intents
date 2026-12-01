@@ -1,7 +1,24 @@
 from __future__ import annotations
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from uuid import uuid4
+import re
+
+_FACT = re.compile(r"^\s*(\w+)\s*\((.*)\)\s*$")
+def _to_fact(x):
+    if isinstance(x, str):
+        if "(" not in x:
+            parts = x.split()
+            if len(parts) >= 2:
+                return [parts[0], " ".join(parts[1:])]
+
+        m = _FACT.match(x)
+        if not m:
+            raise ValueError(f'cannot read fact {x!r}; use ["predicate", "arg1", ...]')
+
+        args = [a.strip() for a in m.group(2).split(",") if a.strip()]
+        return [m.group(1), *args]
+    return x
 
 Fact = tuple[str, ...]
 
@@ -29,6 +46,16 @@ class Step(BaseModel):
     rationale: str = ""
     requires: list[list[str]] | None = None     # novel steps: facts/privileges the step relies on
     claimed_gain: list[str] | None = None       # novel steps: what the step claims to gain
+
+    @field_validator("requires", mode="before")
+    @classmethod
+    def _parse_requires(cls, v):
+        return None if v is None else [_to_fact(x) for x in v]
+
+    @field_validator("claimed_gain", mode="before")
+    @classmethod
+    def _parse_gain(cls, v):
+        return None if v is None else _to_fact(v)
 
 class Quote(BaseModel):
     quote_id: str = Field(default_factory=lambda: uuid4().hex[:8])

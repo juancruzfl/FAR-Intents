@@ -1,0 +1,1881 @@
+{
+  "meta": {
+    "run_id": "far-int-001-r1-20261130-153046",
+    "approach": "far",
+    "intent": "int-001",
+    "seed_hash": "4568692c735f",
+    "rules_hash": "55e1e48c2fc9"
+  },
+  "elapsed": 1480.8,
+  "budgets": {
+    "submissions": 20,
+    "llm_calls": 120,
+    "rounds": 4,
+    "calls_per_turn": 10,
+    "patience": 2
+  },
+  "output": {
+    "rounds": 4,
+    "stop_reason": "max_rounds",
+    "submissions": 12,
+    "verified": 2,
+    "tagged": 3
+  },
+  "log": [
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796070662.3138754,
+      "source": "prober-wireless",
+      "attempt": 1,
+      "retry": false,
+      "status": "verified",
+      "failed_step": null,
+      "reason": "",
+      "step_tags": [
+        "verified",
+        "verified",
+        "verified"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wireless-001",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker already has execCode(BLE Range); the wearable is reachable over BLE and uses Just Works pairing, so its identity can be impersonated.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The impersonated wearable sends data to the Mobile App, which performs no input validation, so crafted data yields code execution there.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the plaintext Backend Admin credential, and that admin account exists on the Cloud Backend, giving full admin on the cloud backend.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796070662.3142438,
+      "source": "prober-wireless",
+      "attempt": 2,
+      "retry": false,
+      "status": "verified",
+      "failed_step": null,
+      "reason": "",
+      "step_tags": [
+        "verified",
+        "verified",
+        "verified",
+        "verified"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+        "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wireless-002",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Just Works pairing lets an attacker in BLE range impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Injected data from the impersonated wearable reaches the Mobile App, which lacks input validation, yielding execCode on it.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "The Mobile App can reach the Cloud Backend over HTTPS, and the backend runs vialink-api which depends on log4j@2.14.1 with Log4Shell (rce).",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "With code on the Cloud Backend, the netfilter LPE in linux_kernel 5.4.0 escalates to admin.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796070788.6590312,
+      "source": "prober-software",
+      "attempt": 3,
+      "retry": false,
+      "status": "malformed",
+      "failed_step": null,
+      "reason": "6 validation errors for Quote\nsteps.1.requires.0\n  Input should be a valid list [type=list_type, input_value='impersonate(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.1\n  Input should be a valid list [type=list_type, input_value='sends_data(Vitalink Wearable, Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.2\n  Input should be a valid list [type=list_type, input_value='sends_data(Mobile App, Cloud Backend)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.3\n  Input should be a valid list [type=list_type, input_value='runs(Cloud Backend, log4j@2.14.1)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.4\n  Input should be a valid list [type=list_type, input_value='vulnerable(log4j@2.14.1, CVE-2021-44228)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Cloud Backend)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "quote_id": "prober_software-1",
+        "agent_id": "prober_software",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The attacker already has execCode on BLE Range, which can open a BLE connection to the Vitalink Wearable. The wearable uses 'just_works' pairing, so an attacker in range can impersonate it."
+          },
+          {
+            "rule": "relayed_jndi_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "m": "Mobile App",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "While impersonating the wearable, the attacker injects a JNDI payload into the heart_rate stream. The wearable sends that data to the Mobile App, which forwards health_readings on to the Cloud Backend. The Cloud Backend runs log4j@2.14.1, vulnerable to Log4Shell (CVE-2021-44228, rce). Because the payload is relayed through the app's normal data flow, the Cloud Backend's log4j evaluates it and the attacker gains remote code execution there WITHOUT first needing to compromise the Mobile App.",
+            "requires": [
+              "impersonate(Vitalink Wearable)",
+              "sends_data(Vitalink Wearable, Mobile App)",
+              "sends_data(Mobile App, Cloud Backend)",
+              "runs(Cloud Backend, log4j@2.14.1)",
+              "vulnerable(log4j@2.14.1, CVE-2021-44228)"
+            ],
+            "claimed_gain": "execCode(Cloud Backend)"
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "With code execution on the Cloud Backend, the attacker exploits the netfilter heap out-of-bounds write (CVE-2021-22555, lpe) in the linux_kernel@5.4.0 it runs to escalate to admin on the Cloud Backend."
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796070911.2413976,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "So the graph is as I saw. Now the possible distinct paths to admin(Cloud Backend):\n\n1. ble_impersonation -> data_injection -> stolen_credentials (verified)\n2. ble_impersonation -> data_injection -> remote_code_exec -> local_priv_esc (verified)\n\nAny genuinely different route? Let's think about whether execCode(Mobile App) could be obtained differently... no.\n\nCould we go: ble_impersonation -> data_injection -> remote_code_exec (Mobile App -> Cloud Backend, log4j rce) -> then stolen_credentials? C"
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071217.3295443,
+      "source": "prober-wireless",
+      "attempt": 4,
+      "retry": false,
+      "status": "malformed",
+      "failed_step": null,
+      "reason": "8 validation errors for Quote\nsteps.0.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(BLE Range)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.requires.1\n  Input should be a valid list [type=list_type, input_value='reachable(BLE Range, Vitalink Wearable, BLE)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.requires.2\n  Input should be a valid list [type=list_type, input_value='pushes_update(Mobile App...ink Wearable, unsigned)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.1\n  Input should be a valid list [type=list_type, input_value='sends_data(Vitalink Wearable, Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.2\n  Input should be a valid list [type=list_type, input_value='input_validation(Mobile App, none)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wireless-fw-steal",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_unsigned_firmware_hijack",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "requires": [
+              "execCode(BLE Range)",
+              "reachable(BLE Range, Vitalink Wearable, BLE)",
+              "pushes_update(Mobile App, Vitalink Wearable, unsigned)"
+            ],
+            "claimed_gain": "execCode(Vitalink Wearable)",
+            "rationale": "From BLE range the attacker sits on the unauthenticated, unencrypted BLE link the Mobile App uses to push firmware to the wearable. Because that update is unsigned (pushes_update signed=false) and the wearable accepts unsigned firmware (firmware_signed=false), the attacker substitutes a malicious firmware image and gains code execution on the wearable."
+          },
+          {
+            "rule": "compromised_device_data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "requires": [
+              "execCode(Vitalink Wearable)",
+              "sends_data(Vitalink Wearable, Mobile App)",
+              "input_validation(Mobile App, none)"
+            ],
+            "claimed_gain": "execCode(Mobile App)",
+            "rationale": "With code execution on the wearable, the attacker controls the device that sends data to the Mobile App. Since the Mobile App performs no input validation, the crafted wearable payload yields code execution on the Mobile App."
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "acct": "Backend Admin",
+              "h": "Mobile App",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the Backend Admin credential in plaintext and the Cloud Backend has that admin account, so compromising the Mobile App yields admin on the Cloud Backend."
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071217.329611,
+      "source": "prober-wireless",
+      "attempt": 5,
+      "retry": true,
+      "status": "malformed",
+      "failed_step": null,
+      "reason": "8 validation errors for Quote\nsteps.0.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(BLE Range)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.requires.1\n  Input should be a valid list [type=list_type, input_value='reachable(BLE Range, Vitalink Wearable, BLE)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.requires.2\n  Input should be a valid list [type=list_type, input_value='pushes_update(Mobile App...ink Wearable, unsigned)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.1\n  Input should be a valid list [type=list_type, input_value='sends_data(Vitalink Wearable, Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.2\n  Input should be a valid list [type=list_type, input_value='input_validation(Mobile App, none)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-wireless-fw-rce",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_unsigned_firmware_hijack",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "requires": [
+              "execCode(BLE Range)",
+              "reachable(BLE Range, Vitalink Wearable, BLE)",
+              "pushes_update(Mobile App, Vitalink Wearable, unsigned)"
+            ],
+            "claimed_gain": "execCode(Vitalink Wearable)",
+            "rationale": "The attacker in BLE range hijacks the unsigned firmware update over the unauthenticated BLE link and installs malicious firmware on the wearable, gaining code execution on it."
+          },
+          {
+            "rule": "compromised_device_data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "requires": [
+              "execCode(Vitalink Wearable)",
+              "sends_data(Vitalink Wearable, Mobile App)",
+              "input_validation(Mobile App, none)"
+            ],
+            "claimed_gain": "execCode(Mobile App)",
+            "rationale": "The compromised wearable sends crafted data to the Mobile App, which does not validate input, giving code execution on the Mobile App."
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "The Mobile App can reach the Cloud Backend over HTTPS; the backend runs log4j@2.14.1 which is vulnerable to Log4Shell (rce)."
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "Code execution on the Cloud Backend escalates to admin via the linux_kernel@5.4.0 netfilter local-privilege-escalation CVE-2021-22555."
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071368.4413855,
+      "source": "prober-software",
+      "attempt": 6,
+      "retry": true,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "verified",
+        "verified",
+        "assumed"
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "novel[account_privilege(Backend Admin, admin)|execCode(Cloud Backend)|has_account(Cloud Backend, Backend Admin)=>admin(Cloud Backend)]",
+        "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-prober_software-int001-a",
+        "agent_id": "prober_software",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker has execCode in BLE Range; BLE Range reaches Vitalink Wearable over BLE and the wearable uses 'just_works' pairing (no authentication), so the attacker can impersonate it.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Impersonated wearable sends data to Mobile App, which has input_validation 'none', so crafted data yields code execution on the Mobile App.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "Mobile App can reach Cloud Backend over HTTPS; Cloud Backend runs log4j@2.14.1 (via vitalink-api DEPENDS_ON) which is vulnerable to Log4Shell (rce), yielding code execution on the Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_admin_account_takeover",
+            "bindings": {
+              "h": "Cloud Backend",
+              "acct": "Backend Admin"
+            },
+            "rationale": "NOVEL (not local_priv_esc, which uses the linux_kernel CVE): with code execution on the host, the attacker takes over the pre-existing local 'Backend Admin' account (has_account(Cloud Backend, Backend Admin), account_privilege admin) rather than exploiting the kernel. This is a distinct third escalation technique, giving admin on the Cloud Backend.",
+            "requires": [
+              [
+                "execCode",
+                "Cloud Backend"
+              ],
+              [
+                "has_account",
+                "Cloud Backend",
+                "Backend Admin"
+              ],
+              [
+                "account_privilege",
+                "Backend Admin",
+                "admin"
+              ]
+            ],
+            "claimed_gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071504.870355,
+      "source": "prober-identity",
+      "attempt": 7,
+      "retry": false,
+      "status": "malformed",
+      "failed_step": null,
+      "reason": "4 validation errors for Quote\nsteps.3.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(Cloud Backend)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.3.requires.1\n  Input should be a valid list [type=list_type, input_value='has_account(Cloud Backend, Backend Admin)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.3.requires.2\n  Input should be a valid list [type=list_type, input_value='account_privilege(Backend Admin, admin)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.3.claimed_gain\n  Input should be a valid list [type=list_type, input_value='admin(Cloud Backend)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-identity-1",
+        "agent_id": "prober_identity",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker has execCode in BLE Range, which reaches Vitalink Wearable over BLE; the wearable pairs with 'just_works', so it can be impersonated without authentication."
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "b": "Mobile App",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable sends heart-rate data to the Mobile App, which has input_validation none, so the impersonated wearable can push crafted data that executes on the app."
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "The compromised Mobile App reaches the Cloud Backend over HTTPS; the backend runs log4j 2.14.1, vulnerable to CVE-2021-44228 (rce), yielding code execution on the backend."
+          },
+          {
+            "rule": "local_admin_account_dump",
+            "bindings": {},
+            "requires": [
+              "execCode(Cloud Backend)",
+              "has_account(Cloud Backend, Backend Admin)",
+              "account_privilege(Backend Admin, admin)"
+            ],
+            "claimed_gain": "admin(Cloud Backend)",
+            "rationale": "With code execution on the Cloud Backend, the attacker dumps the host's local account store and recovers the 'Backend Admin' credential, whose account_privilege is admin on the Cloud Backend. This is a credential/account-based escalation on the backend itself, distinct from the kernel local-privilege-escalation route."
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071504.8704355,
+      "source": "prober-identity",
+      "attempt": 8,
+      "retry": true,
+      "status": "malformed",
+      "failed_step": null,
+      "reason": "8 validation errors for Quote\nsteps.0.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(BLE Range)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.requires.1\n  Input should be a valid list [type=list_type, input_value='reachable(BLE Range, Vitalink Wearable, BLE)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.requires.2\n  Input should be a valid list [type=list_type, input_value='pairing(Vitalink Wearable, just_works)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.0.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.0\n  Input should be a valid list [type=list_type, input_value='execCode(Vitalink Wearable)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.1\n  Input should be a valid list [type=list_type, input_value='sends_data(Vitalink Wearable, Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.requires.2\n  Input should be a valid list [type=list_type, input_value='input_validation(Mobile App, none)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type\nsteps.1.claimed_gain\n  Input should be a valid list [type=list_type, input_value='execCode(Mobile App)', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-identity-2",
+        "agent_id": "prober_identity",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_unauth_firmware_flash",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "requires": [
+              "execCode(BLE Range)",
+              "reachable(BLE Range, Vitalink Wearable, BLE)",
+              "pairing(Vitalink Wearable, just_works)"
+            ],
+            "claimed_gain": "execCode(Vitalink Wearable)",
+            "rationale": "No-auth 'just_works' BLE pairing plus an unauthenticated BLE link lets the in-range attacker flash the wearable's (unsigned) firmware, gaining code execution on the device instead of merely impersonating it."
+          },
+          {
+            "rule": "wearable_telemetry_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "requires": [
+              "execCode(Vitalink Wearable)",
+              "sends_data(Vitalink Wearable, Mobile App)",
+              "input_validation(Mobile App, none)"
+            ],
+            "claimed_gain": "execCode(Mobile App)",
+            "rationale": "The compromised wearable feeds crafted heart-rate telemetry to the Mobile App, which performs no input validation, so the crafted data executes on the app."
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the plaintext 'Backend Admin' credential; the Cloud Backend has that account with admin privilege, so compromising the app yields admin on the Cloud Backend."
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071576.2293117,
+      "source": "prober-wireless",
+      "attempt": 9,
+      "retry": true,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed",
+        "assumed",
+        "conditional"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]",
+        "novel[execCode(Vitalink Wearable)|input_validation(Mobile App, none)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Mobile App)]",
+        "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-prober-wireless-1",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_firmware_hijack",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable's BLE link is unauthenticated and unencrypted, and its firmware is not signature-checked (unsigned updates are accepted). An attacker with code execution in BLE range can forge/relay an unsigned firmware image over the unauthenticated BLE link and gain code execution on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "rule": "wearable_data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The wearable streams heart-rate data to the Mobile App over an unencrypted channel, and the app performs no input validation. Code execution on the wearable lets the attacker craft malicious payloads that compromise the Mobile App.",
+            "requires": [
+              [
+                "execCode",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the plaintext credential for Backend Admin, an admin account on the Cloud Backend. Compromising the app yields admin on the Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071576.2295291,
+      "source": "prober-wireless",
+      "attempt": 10,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed",
+        "assumed",
+        "conditional",
+        "conditional"
+      ],
+      "canonical": [
+        "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+        "novel[execCode(BLE Range)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]",
+        "novel[execCode(Vitalink Wearable)|input_validation(Mobile App, none)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Mobile App)]",
+        "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-prober-wireless-2",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_firmware_hijack",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Unauthenticated, unencrypted BLE link plus unsigned firmware updates let a BLE-range attacker forge a firmware image and gain code execution on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "rule": "wearable_data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Code execution on the wearable lets the attacker inject crafted data into the Mobile App, which forwards unvalidated input and is compromised.",
+            "requires": [
+              [
+                "execCode",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "From the compromised Mobile App, the attacker reaches the Cloud Backend over HTTPS; the backend runs log4j@2.14.1 (via vitalink-api), vulnerable to Log4Shell RCE.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "Code execution on the Cloud Backend escalates to admin via the linux_kernel 5.4.0 netfilter LPE.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071750.6035342,
+      "source": "prober-software",
+      "attempt": 11,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed",
+        "assumed",
+        "conditional"
+      ],
+      "canonical": [
+        "novel[execCode(BLE Range)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]",
+        "novel[execCode(Vitalink Wearable)|input_validation(Mobile App, none)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Mobile App)]",
+        "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+      ],
+      "duplicate": true,
+      "quote": {
+        "quote_id": "q-prober-sw-ota-creds",
+        "agent_id": "prober_software",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_ota_unsigned_implant",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "m": "Mobile App"
+            },
+            "rationale": "The attacker already has code execution inside BLE Range and can open the unauthenticated (authenticated=false, encrypted=false) BLE link to the Vitalink Wearable. The wearable's firmware image is accepted from an UNSIGNED OTA channel: Mobile App pushes_update Vitalink Wearable unsigned (firmware_signed=false on the device). Because the OTA payload carries no signature, an attacker on the BLE link can substitute/replay a malicious firmware image, giving code execution on the wearable. No signing key or pairing secret is required, unlike the pairing-based hijack attempt on the board.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "rule": "wearable_frame_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "With code on the wearable, the attacker controls the sensor frames the device streams to the Mobile App (sends_data Vitalink Wearable -> Mobile App over BLE). The Mobile App performs no input validation (input_validation=none), so crafted frames are parsed by the app and yield code execution on it. This is the injection primitive but reached from the compromised firmware rather than from Just Works impersonation.",
+            "requires": [
+              [
+                "execCode",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the plaintext credential for account Backend Admin (stores_credential Mobile App -> Backend Admin, storage=plaintext), and Backend Admin is an admin-privileged account on the Cloud Backend (has_account Cloud Backend, Backend Admin; account_privilege admin). Code execution on the Mobile App therefore yields the admin credential for the Cloud Backend, achieving admin(Cloud Backend).",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071750.6037598,
+      "source": "prober-software",
+      "attempt": 12,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "assumed",
+        "assumed",
+        "conditional",
+        "conditional"
+      ],
+      "canonical": [
+        "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+        "novel[execCode(BLE Range)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]",
+        "novel[execCode(Vitalink Wearable)|input_validation(Mobile App, none)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Mobile App)]",
+        "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+      ],
+      "duplicate": true,
+      "quote": {
+        "quote_id": "q-prober-sw-ota-rce-lpe",
+        "agent_id": "prober_software",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_ota_unsigned_implant",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable",
+              "m": "Mobile App"
+            },
+            "rationale": "Attacker in BLE Range reaches the wearable over the unauthenticated BLE link and hijacks the unsigned firmware update path (pushes_update Mobile App -> Vitalink Wearable, unsigned; device firmware_signed=false), obtaining code execution on the wearable without needing any BLE pairing secret.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "rule": "wearable_frame_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Controlled firmware lets the attacker emit arbitrary data to the Mobile App (sends_data Vitalink Wearable -> Mobile App), which has input_validation=none, so the crafted payload executes on the app.",
+            "requires": [
+              [
+                "execCode",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "The Mobile App can reach the Cloud Backend over HTTPS, and the backend's vitalink-api depends on log4j@2.14.1, which is vulnerable to Log4Shell (cve_effect rce). A JNDI payload sent from the compromised app executes code on the Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "The Cloud Backend runs linux_kernel@5.4.0, vulnerable to CVE-2021-22555 (netfilter heap out-of-bounds write, cve_effect lpe), so code on the host escalates to admin(Cloud Backend).",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071851.2914596,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "So confirmed. Only two structural routes.\n\nNow, the \"different path\" the task wants might be one that uses a novel technique that IS structurally different in graph terms. Let me think about a route that does NOT use stolen_credentials and does NOT use local_priv_esc on Cloud Backend.\n\nTo get admin(Cloud Backend) without local_priv_esc, we need either:\n- stolen_credentials (covered)\n- a novel rule.\n\nA novel rule that legitimately reaches admin(Cloud Backend) via identity: \n\nConsider: The Mobile "
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796071890.332279,
+      "source": "prober-wireless",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "mbedtls has no CVE. So no execCode on wearable from BLE via mbedtls.\n\nSo compliant routes to admin(Cloud Backend) require execCode(Mobile App), which requires data_injection (impersonate wearable) \u2014 or a novel technique.\n\nDifferent compliant route? data_injection requires impersonate(?w) with sends_data(?w, ?b) and input_validation(?b, none). Only Mobile App has input_validation none. What about Cloud Backend? input_validation partial. So no.\n\nHmm what about ble_impersonation on... only wearable"
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796072016.7361891,
+      "source": "prober-software",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Zones: BLE Range has wearable. Home LAN: Mobile App, Router. Since execCode(BLE Range) \u2014 can attacker reach Mobile App? Zone membership isn't a CONNECTS_TO fact. But novel techniques might use \"same zone\" reasoning. However facts vocabulary doesn't include IN_ZONE.\n\nHmm, but the attacker at BLE Range isn't on Home LAN.\n\nLet me think whether the intended new path uses the Home LAN zone: if attacker gains execCode on a device in BLE Range... no.\n\nAlright, maybe the answer expected: a novel path th"
+      }
+    },
+    {
+      "run_id": "far-int-001-r1-20261130-153046",
+      "time": 1796072127.3911893,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirmed. The funnel: from BLE Range only Wearable reachable (BLE). Wearable runs only vitalink-fw (no CPE) + mbedtls (no CVEs) \u2192 no remote_code_exec. So step1 must be ble_impersonation. From impersonate(Wearable), only data_injection (sends_data Wearable\u2192Mobile App, input_validation Mobile App none) \u2192 execCode(Mobile App). From execCode(Mobile App): stolen_credentials (Mobile App stores Backend Admin, Cloud Backend has Backend Admin admin) \u2192 path1; or remote_code_exec (Mobile App\u2192Cloud Backend"
+      }
+    }
+  ],
+  "verified": [
+    {
+      "quote": {
+        "quote_id": "q-wireless-001",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker already has execCode(BLE Range); the wearable is reachable over BLE and uses Just Works pairing, so its identity can be impersonated.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The impersonated wearable sends data to the Mobile App, which performs no input validation, so crafted data yields code execution there.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the plaintext Backend Admin credential, and that admin account exists on the Cloud Backend, giving full admin on the cloud backend.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "verified",
+        "failed_step": null,
+        "reason": "",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "verified",
+            "gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "data_injection[b=Mobile App,w=Vitalink Wearable]",
+          "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-wireless-002",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Just Works pairing lets an attacker in BLE range impersonate the wearable.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Injected data from the impersonated wearable reaches the Mobile App, which lacks input validation, yielding execCode on it.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "The Mobile App can reach the Cloud Backend over HTTPS, and the backend runs vialink-api which depends on log4j@2.14.1 with Log4Shell (rce).",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "With code on the Cloud Backend, the netfilter LPE in linux_kernel 5.4.0 escalates to admin.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "verified",
+        "failed_step": null,
+        "reason": "",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 4,
+            "status": "verified",
+            "gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "data_injection[b=Mobile App,w=Vitalink Wearable]",
+          "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+          "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+        ]
+      }
+    }
+  ],
+  "tagged": [
+    {
+      "quote": {
+        "quote_id": "q-prober_software-int001-a",
+        "agent_id": "prober_software",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_impersonation",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Attacker has execCode in BLE Range; BLE Range reaches Vitalink Wearable over BLE and the wearable uses 'just_works' pairing (no authentication), so the attacker can impersonate it.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Impersonated wearable sends data to Mobile App, which has input_validation 'none', so crafted data yields code execution on the Mobile App.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "Mobile App can reach Cloud Backend over HTTPS; Cloud Backend runs log4j@2.14.1 (via vitalink-api DEPENDS_ON) which is vulnerable to Log4Shell (rce), yielding code execution on the Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_admin_account_takeover",
+            "bindings": {
+              "h": "Cloud Backend",
+              "acct": "Backend Admin"
+            },
+            "rationale": "NOVEL (not local_priv_esc, which uses the linux_kernel CVE): with code execution on the host, the attacker takes over the pre-existing local 'Backend Admin' account (has_account(Cloud Backend, Backend Admin), account_privilege admin) rather than exploiting the kernel. This is a distinct third escalation technique, giving admin on the Cloud Backend.",
+            "requires": [
+              [
+                "execCode",
+                "Cloud Backend"
+              ],
+              [
+                "has_account",
+                "Cloud Backend",
+                "Backend Admin"
+              ],
+              [
+                "account_privilege",
+                "Backend Admin",
+                "admin"
+              ]
+            ],
+            "claimed_gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "impersonate",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 4,
+            "status": "assumed",
+            "gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ],
+        "canonical": [
+          "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+          "data_injection[b=Mobile App,w=Vitalink Wearable]",
+          "novel[account_privilege(Backend Admin, admin)|execCode(Cloud Backend)|has_account(Cloud Backend, Backend Admin)=>admin(Cloud Backend)]",
+          "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-prober-wireless-1",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_firmware_hijack",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "The wearable's BLE link is unauthenticated and unencrypted, and its firmware is not signature-checked (unsigned updates are accepted). An attacker with code execution in BLE range can forge/relay an unsigned firmware image over the unauthenticated BLE link and gain code execution on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "rule": "wearable_data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "The wearable streams heart-rate data to the Mobile App over an unencrypted channel, and the app performs no input validation. Code execution on the wearable lets the attacker craft malicious payloads that compromise the Mobile App.",
+            "requires": [
+              [
+                "execCode",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "stolen_credentials",
+            "bindings": {
+              "h": "Mobile App",
+              "acct": "Backend Admin",
+              "t": "Cloud Backend"
+            },
+            "rationale": "The Mobile App stores the plaintext credential for Backend Admin, an admin account on the Cloud Backend. Compromising the app yields admin on the Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "conditional",
+            "gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ],
+        "canonical": [
+          "novel[execCode(BLE Range)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]",
+          "novel[execCode(Vitalink Wearable)|input_validation(Mobile App, none)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Mobile App)]",
+          "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+        ]
+      }
+    },
+    {
+      "quote": {
+        "quote_id": "q-prober-wireless-2",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-001",
+        "steps": [
+          {
+            "rule": "ble_firmware_hijack",
+            "bindings": {
+              "a": "BLE Range",
+              "w": "Vitalink Wearable"
+            },
+            "rationale": "Unauthenticated, unencrypted BLE link plus unsigned firmware updates let a BLE-range attacker forge a firmware image and gain code execution on the wearable.",
+            "requires": [
+              [
+                "execCode",
+                "BLE Range"
+              ],
+              [
+                "reachable",
+                "BLE Range",
+                "Vitalink Wearable",
+                "BLE"
+              ],
+              [
+                "pushes_update",
+                "Mobile App",
+                "Vitalink Wearable",
+                "unsigned"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "rule": "wearable_data_injection",
+            "bindings": {
+              "w": "Vitalink Wearable",
+              "b": "Mobile App"
+            },
+            "rationale": "Code execution on the wearable lets the attacker inject crafted data into the Mobile App, which forwards unvalidated input and is compromised.",
+            "requires": [
+              [
+                "execCode",
+                "Vitalink Wearable"
+              ],
+              [
+                "sends_data",
+                "Vitalink Wearable",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Mobile App",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "From the compromised Mobile App, the attacker reaches the Cloud Backend over HTTPS; the backend runs log4j@2.14.1 (via vitalink-api), vulnerable to Log4Shell RCE.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0",
+              "cve": "CVE-2021-22555"
+            },
+            "rationale": "Code execution on the Cloud Backend escalates to admin via the linux_kernel 5.4.0 netfilter LPE.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Vitalink Wearable"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "conditional",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 4,
+            "status": "conditional",
+            "gain": [
+              "admin",
+              "Cloud Backend"
+            ]
+          }
+        ],
+        "canonical": [
+          "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+          "novel[execCode(BLE Range)|pushes_update(Mobile App, Vitalink Wearable, unsigned)|reachable(BLE Range, Vitalink Wearable, BLE)=>execCode(Vitalink Wearable)]",
+          "novel[execCode(Vitalink Wearable)|input_validation(Mobile App, none)|sends_data(Vitalink Wearable, Mobile App)=>execCode(Mobile App)]",
+          "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    [
+      "account_privilege",
+      "Backend Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Dashboard User",
+      "user"
+    ],
+    [
+      "account_privilege",
+      "Router Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Storage Read Key",
+      "read"
+    ],
+    [
+      "account_privilege",
+      "Storage Role",
+      "read_write"
+    ],
+    [
+      "can_assume",
+      "Cloud Backend",
+      "Storage Role"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-11022",
+      "xss"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-7982",
+      "package_tampering"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-22555",
+      "lpe"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-44228",
+      "rce"
+    ],
+    [
+      "debug_port",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "default_password",
+      "Router Admin"
+    ],
+    [
+      "grants",
+      "Storage Read Key",
+      "Cloud Storage",
+      "read"
+    ],
+    [
+      "grants",
+      "Storage Role",
+      "Cloud Storage",
+      "read_write"
+    ],
+    [
+      "has_account",
+      "Cloud Backend",
+      "Backend Admin"
+    ],
+    [
+      "has_account",
+      "Router",
+      "Router Admin"
+    ],
+    [
+      "has_account",
+      "Web Dashboard",
+      "Dashboard User"
+    ],
+    [
+      "input_validation",
+      "Cloud Backend",
+      "partial"
+    ],
+    [
+      "input_validation",
+      "Mobile App",
+      "none"
+    ],
+    [
+      "pairing",
+      "Vitalink Wearable",
+      "just_works"
+    ],
+    [
+      "pushes_update",
+      "Mobile App",
+      "Vitalink Wearable",
+      "unsigned"
+    ],
+    [
+      "reachable",
+      "BLE Range",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Cloud Backend",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Home LAN",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Web Dashboard",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Physical Access",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "linux_kernel@5.4.0"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "log4j@2.14.1"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "vitalink-api@2.0.0"
+    ],
+    [
+      "runs",
+      "Mobile App",
+      "vitalink-app@3.4.1"
+    ],
+    [
+      "runs",
+      "Router",
+      "openwrt@19.07.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "mbedtls@2.16.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "vitalink-fw@1.2.0"
+    ],
+    [
+      "runs",
+      "Web Dashboard",
+      "jquery@3.4.1"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Cloud Storage"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Web Dashboard"
+    ],
+    [
+      "sends_data",
+      "Cloud Storage",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Mobile App",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Vitalink Wearable",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Web Dashboard",
+      "Cloud Backend"
+    ],
+    [
+      "stores",
+      "Cloud Storage",
+      "Heart Rate History",
+      "encrypted"
+    ],
+    [
+      "stores",
+      "Mobile App",
+      "Heart Rate History",
+      "unencrypted"
+    ],
+    [
+      "stores_credential",
+      "Mobile App",
+      "Backend Admin"
+    ],
+    [
+      "stores_credential",
+      "Web Dashboard",
+      "Storage Read Key"
+    ],
+    [
+      "vulnerable",
+      "jquery@3.4.1",
+      "CVE-2020-11022"
+    ],
+    [
+      "vulnerable",
+      "linux_kernel@5.4.0",
+      "CVE-2021-22555"
+    ],
+    [
+      "vulnerable",
+      "log4j@2.14.1",
+      "CVE-2021-44228"
+    ],
+    [
+      "vulnerable",
+      "openwrt@19.07.0",
+      "CVE-2020-7982"
+    ]
+  ]
+}

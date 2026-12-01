@@ -2,6 +2,7 @@ from google.adk.agents import LlmAgent
 from google.adk.agents.run_config import RunConfig
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
+from google.adk.agents.invocation_context import LlmCallsLimitExceededError
 from google.genai import types
 from far_intents.agents.llm import make_model
 from far_intents.agents.tools import lookup_cves, run_cypher
@@ -19,9 +20,7 @@ def build_prober(name: str) -> LlmAgent:
         tools=[run_cypher, lookup_cves],
     )
 
-
 def make_prober_fn(agent: LlmAgent, max_llm_calls: int):
-    # Wrap an ADK agent as an async function: prompt in, final text out.
     sessions = InMemorySessionService()
     runner = Runner(agent=agent, app_name=APP_NAME, session_service=sessions)
 
@@ -30,14 +29,21 @@ def make_prober_fn(agent: LlmAgent, max_llm_calls: int):
         message = types.Content(role="user", parts=[types.Part(text=prompt)])
         final = ""
 
-        async for event in runner.run_async(user_id="workflow", session_id=session.id, new_message=message, run_config=RunConfig(max_llm_calls=max_llm_calls)):
-            if event.is_final_response() and event.content and event.content.parts:
-                final = "".join(p.text or "" for p in event.content.parts)
+        try:
+            async for event in runner.run_async(
+                user_id="workflow", session_id=session.id, new_message=message,
+                run_config=RunConfig(max_llm_calls=max_llm_calls),
+            ):
+                if event.content and event.content.parts:
+                    text = "".join(p.text or "" for p in event.content.parts)
+                    if text:
+                        final = text          
+        except LlmCallsLimitExceededError:
+            pass                             
 
         return final
 
     return prober
-
 
 async def run_far_intents_trial(ctx: RunContext, max_llm_calls_per_turn: int = 15,
                                 max_rounds: int = 5, patience: int = 2) -> dict:

@@ -49,6 +49,10 @@ def submit(raw: dict, ctx: RunContext, retry: bool, source: str) -> dict:
     reason = v.reason + (" (already submitted earlier)" if duplicate else "")
     return {"status": v.status, "failed_step": v.failed_step, "reason": reason, "duplicate": duplicate}
 
+def facts_block(ctx) -> str:
+    lines = sorted("  " + " ".join(str(x) for x in f) for f in ctx.facts)
+    return ("NETWORK FACTS (the complete snapshot; you already have these, "
+            "no need to query for them):\n" + "\n".join(lines))
 
 # Deterministic solver that turns verified paths into the board the probers read
 def board_summary(ctx: RunContext) -> str:
@@ -89,6 +93,7 @@ def build_prompt(ctx: RunContext, specialty: str, feedback: list[str]) -> str:
 
     sections = [
         "INTENT (the outcome to achieve, not the route):\n" + intent_text,
+        facts_block(ctx),
         "RULE CATALOG (each step of a path must use one of these, or be declared as a novel technique):\n" + describe_rules(),
         "BOARD (what the team has found so far; a path that only adds extra steps to one of these counts as a duplicate, so look for a different route):\n" + board_summary(ctx),
         "FEEDBACK ON YOUR PREVIOUS ATTEMPTS:\n" + feedback_text,
@@ -125,8 +130,13 @@ async def run_far_intents(ctx: RunContext, probers: dict[str, tuple[Prober, str]
                 break
 
             text = await prober(build_prompt(ctx, specialty, feedback[name]))
+            
+            quotes = parse_quotes(text)
+            if not quotes:
+                ctx.log_submission({}, status="nothing_new", source=name, reason="prober reported no new path")
+                continue
 
-            for raw in parse_quotes(text):
+            for raw in quotes:
                 retry = last_status[name] in ("invalid", "malformed")
                 result = submit(raw, ctx, retry=retry, source=name)
 
