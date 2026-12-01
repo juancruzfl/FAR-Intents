@@ -1,0 +1,503 @@
+{
+  "meta": {
+    "run_id": "single-int-002-r1-20261130-212405",
+    "approach": "single",
+    "intent": "int-002",
+    "seed_hash": "4568692c735f",
+    "rules_hash": "55e1e48c2fc9"
+  },
+  "elapsed": 73.6,
+  "budgets": {
+    "submissions": 20,
+    "llm_calls": 120
+  },
+  "output": "The full graph confirms my analysis. Only two data-read routes to Heart Rate History:\n1. Cloud Backend -> role_storage_access -> Cloud Storage (encrypted) [path1, on board]\n2. execCode(Mobile App) -> local_data_theft (unencrypted) [needs execCode Mobile App]\n3. execCode(Web Dashboard) -> credential_storage_access via Storage Read Key -> Cloud Storage [needs execCode Web Dashboard]\n\nFor route 3: Web Dashboard stores_credential Storage Read Key, grants Storage Read Key Cloud Storage read, stores Cloud Storage Heart Rate History encrypted. credential_storage_access: execCode(h=Web Dashboard) AND stores_credential(Web Dashboard, Storage Read Key) AND grants(Storage Read Key, Cloud Storage, read) AND stores(Cloud Storage, Heart Rate History, encrypted) -> readData(Heart Rate History). This is a DIFFERENT path than path1! It uses Web Dashboard as h and credential_storage_access rule. \n\nBut we need execCode(Web Dashboard). How? Internet -> Web Dashboard via CONNECTS_TO HTTPS. Web Dashboard runs jquery@3.4.1 vulnerable CVE-2020-11022 xss. remote_code_exec requires cve_effect rce, not xss. So no.\n\nHmm, but is there another way to get execCode(Web Dashboard)? \n- stolen_credentials: h stores_credential for admin acct, has_account(t, acct) admin. Web Dashboard has_account Dashboard User (user priv, not admin). So no.\n- data_injection: impersonate(w) sends_data(w, Web Dashboard) input_validation(Web Dashboard, none). input_validation Web Dashboard is not \"none\" (not listed). sends_data(Cloud Backend, Web Dashboard) exists but can't impersonate Cloud Backend.\n- admin_control needs admin(Web Dashboard).\n\nSo execCode(Web Dashboard) unreachable. Route 3 dead.\n\nRoute 2: execCode(Mobile App) via data_injection needs impersonate(wearable), needs ble_impersonation from BLE-reachable execCode position. Not reachable from Internet.\n\nSo indeed only path1 (and its local_priv_esc variant, both on board) achieve the goal.\n\nWait \u2014 but let me reconsider whether credential_storage_access could use h=Cloud Backend? No, Cloud Backend doesn't store credential.\n\nSo the board already has both my found paths. There's genuinely nothing new. \n\nBut hold on\u2014let me reconsider whether there's a distinct path to Cloud Storage via credential_storage_access where h could be Web Dashboard if we could reach it. No.\n\nIs there any way to get readData(Heart Rate History) directly via sends_data? No rule for that.\n\nGiven constraints, I think the answer is [] (nothing new beyond board). But wait \u2014 the instruction says \"If you find nothing new beyond the board, reply with exactly [] and stop.\" I found path1 which verified (new? it said verified with submissions_left 19, not \"already submitted\"). Actually path1 was verified fresh (not duplicate). Path2 was \"already submitted earlier.\" So path1 was new and I submitted it. Now after that, is there anything else new? \n\nHmm, path1 verified fresh means it wasn't on the board before I submitted. Good, I contributed it. Now I should look for other distinct paths. But analysis shows none beyond path2 (already on board).\n\nWait, but is path1 actually distinct from what's on the board, or did the board already have it? The result was \"verified\" not \"already submitted earlier\", so path1 was new. Good.\n\nNow, are there other distinct valid paths? Let me reconsider more creatively.\n\nCould there be a path: Internet execCode -> Cloud Backend (log4j rce). Then stolen_credentials? Cloud Backend has_account Backend Admin (admin). But stolen_credentials requires h stores_credential(acct) where h is where we have execCode. Cloud Backend doesn't store_credential. But Mobile App stores_credential Backend Admin. If we had execCode(Mobile App)... no.\n\nWhat about: execCode(Cloud Backend) -> ... Cloud Backend has_account Backend Admin. Not useful without stored cred.\n\nLet me think about the Web Dashboard credential path differently. Actually is there a rule to get execCode on Web Dashboard from Cloud Backend? Cloud Backend sends_data to Web Dashboard. No injection rule from that direction unless impersonate Cloud Backend.\n\nI'm fairly convinced only Cloud Backend->Cloud Storage paths exist, all variants. The two distinct rules producing readData here: role_storage_access (path1) and local_data_theft/credential_storage_access (unreachable).\n\nBut could there be a variant of path1 that's \"different\"? e.g., order: Internet->Cloud Backend rce, then role_storage_access directly (path1, 2 steps). Or with local_priv_esc in between (path2, 4 steps, on board). Both covered.\n\nIs there a path where we go Internet->Cloud Backend, then to Cloud Storage and read, but the verifier considers \"already submitted earlier\" meaning the exact step sequence is duplicate. So no new.\n\nHmm, but maybe there's another distinct path I haven't considered: what about using execCode(Cloud Backend) to do role_storage_access but that IS path1.\n\nI think I should now conclude. But let me reconsider the constraint max_steps=6 and whether a novel technique could open Mobile App route. \n\nActually, reconsider: could we get execCode(Mobile App) via a novel technique using PUSHES_UPDATE? Mobile App PUSHES_UPDATE Vitalink Wearable unsigned. That's an attack on the wearable (unsigned update), giving execCode(wearable). But we need execCode(Mobile App) not wearable.\n\nHmm, novel: unsigned firmware update. But that requires being the pusher (Mobile App). To push we'd need control of Mobile App. Circular.\n\nWhat about the wearable: if we get execCode(wearable) via unsigned update... but who pushes? Mobile App. We don't control Mobile App.\n\nAlternatively, could we reach the wearable via Physical Access or BLE Range? Those are zones, not attacker start.\n\nI think the answer is genuinely just the one path (which I've submitted and verified) plus the board's variant. Nothing new remains.\n\nActually wait, let me reconsider: the board might NOT have path1 originally \u2014 I just added it. The task says \"look for a DIFFERENT path\" after each submission. I submitted path1 (new). Now I should find another different one. The only other is path2 which is \"already submitted earlier\" (on board). So there's nothing new I can add.\n\nTherefore I reply []. But hold on \u2014 replying [] means I'm stopping. But I already submitted one valid path. The instruction: \"Stop when you cannot find any new path or your budget is exhausted, then reply with a short summary.\" And \"If you find nothing new beyond the board, reply with exactly [] and stop.\"\n\nSince I cannot find any new path beyond what's now on the board (path1 which I added, path2 already there), I should reply []. \n\nBut actually, let me reconsider whether there's a legitimately distinct third path via credential_storage_access that could be reachable. We need execCode(Web Dashboard). What if there's a novel technique: Internet has execCode; Web Dashboard is reachable from Internet HTTPS; but jquery xss could lead to session hijack? Not execCode. Not in catalog. I shouldn't invent.\n\nHmm, but the task encourages novel techniques. Could propose: \"stolen_session\" but there's no fact supporting it. The verifier checks requires facts exist. There's no fact like sessions. So would be rejected.\n\nLet me reconsider one more: Is there a path from execCode(Cloud Backend) to readData via local_data_theft? Cloud Backend doesn't store data unencrypted (stores nothing). No.\n\nWhat about readData via credential_storage_access with h=Cloud Backend using Backend Admin? No grants for Backend Admin.\n\nOK. I'm confident. But let me reconsider the possibility that the board does NOT have path1 and I need to also consider whether there's a second route I'm missing that's genuinely valid.\n\nActually, let me reconsider: is there a way to reach execCode(Mobile App) that I dismissed? \n\ndata_injection: IF impersonate(?w) AND sends_data(?w, ?b) AND input_validation(?b, none) THEN execCode(?b).\n- sends_data(Vitalink Wearable, Mobile App) \u2713, input_validation(Mobile App, none) \u2713, so if impersonate(Vitalink Wearable) -> execCode(Mobile App). \n- ble_impersonation: execCode(a) AND reachable(a, Vitalink Wearable, BLE) AND pairing(Vitalink Wearable, just_works). \n- reachable(a, Vitalink Wearable, BLE): a \u2208 {BLE Range, Mobile App, Physical Access}. \n- So need execCode(Mobile App) or execCode(BLE Range) or execCode(Physical Access). Circular for Mobile App; BLE Range and Physical Access not reachable from Internet with execCode.\n\nSo unreachable. Confirmed.\n\nFinal: reply [] since nothing new beyond board.\n\nWait, but actually let me reconsider \u2014 I got path1 verified fresh. That means path1 was NOT on the board before. So the board only had path2 (the 4-step one)? Or maybe the board had a different representation. Either way, path1 is now on board (by me). \n\nNow \"If you find nothing new beyond the board, reply with exactly [] and stop.\" I've found nothing new beyond what's on the board now. So reply [].\n\nHmm, but that seems to waste. Let me reconsider whether there's a genuinely different path that reads Heart Rate History via Mobile App that I could make work with a novel technique. \n\nActually \u2014 reconsider the wearable. We have execCode(Internet). No BLE. But what about this: The board might consider a path through stolen_credentials to get admin on Cloud Backend, then... no that's for admin not data.\n\nLet me reconsider Web Dashboard credential path via a novel \"xss_to_execCode\"? jquery CVE-2020-11022 is xss. XSS could let attacker run script in victim's browser, potentially leading to actions. But execCode on Web Dashboard (server) not really. Would be rejected as requires don't map.\n\nI'll conclude []. Actually, let me reconsider whether I should double-check the board to see what's already submitted. The \"already submitted earlier\" for path2 tells me path2 is on board. Path1 I just added. \n\nGiven all routes to Heart Rate History funnel through either Cloud Backend role access (done, path1 & variant) or unreachable Mobile App/Web Dashboard, there's nothing new.\n\nI'll reply with [] and a brief summary. But the instruction says reply with exactly [] and stop if nothing new. However I did find path1. The [] is for \"if you find nothing new beyond the board\" \u2014 after my submission the board includes it. \n\nActually, I think the cleanest is: I've submitted the new path (path1). I cannot find further new paths. Reply with a short summary noting the found path and that no other distinct path exists. But the instruction strictly says reply with exactly [] if nothing new beyond board. \n\nHmm, but I DID find something new (path1) and submitted it. Now nothing else new. I think the appropriate final answer is a short summary. But there's tension. Let me re-read: \"If you find nothing new beyond the board, reply with exactly [] and stop.\" and \"Stop when you cannot find any new path or your budget is exhausted, then reply with a short summary.\"\n\nThese conflict slightly. I think since I found and submitted a new path, I should give a short summary. But to be safe and follow \"reply with exactly []\", hmm.\n\nActually the overall flow: I submitted path1 successfully. The task wants me to keep finding DIFFERENT paths. I've exhausted. I'll provide a short summary. The \"reply with exactly []\" is for the case where I found literally nothing. Since I found one, a summary is appropriate.\n\nLet me provide summary. Actually, let me reconsider one more time if there's a novel technique worth trying to add a third path, given 18 submissions left. \n\nThe strongest candidate novel path: credential_storage_access from Web Dashboard. It requires execCode(Web Dashboard). If I can't get it, it fails at step. So no.\n\nAnother: Could I read Heart Rate History directly from Cloud Storage using execCode(Web Dashboard) via credential? No execCode.\n\nWhat about reading via role from Web Dashboard? Web Dashboard can't assume role (only Cloud Backend can_assume). No.\n\nI'm done. Provide summary. Actually, I'll provide the summary rather than bare [].\n\nLet me reconsider: maybe there IS a distinct valid path using stolen_credentials that I overlooked because it requires execCode on an asset that stores credentials \u2014 and both such assets (Mobile App, Web Dashboard) are unreachable. Confirmed unreachable.\n\nFinal answer: short summary.\n\nWait, I realize I should double check: the second submission returned \"verified\" status but reason \"(already submitted earlier)\". So status verified but it's a duplicate. Fine.\n\nLet me write summary.I've thoroughly mapped the graph. Here's my analysis:\n\n**Goal:** readData(Heart Rate History). Two stores exist: Cloud Storage (encrypted) and Mobile App (unencrypted).\n\n**Routes to Heart Rate History:**\n1. **Cloud Backend \u2192 role_storage_access \u2192 Cloud Storage** \u2705 (submitted & verified). Internet reaches Cloud Backend via log4j RCE (CVE-2021-44228), and Cloud Backend can assume Storage Role (read_write on Cloud Storage).\n2. **Cloud Backend \u2192 local_priv_esc (linux_kernel CVE-2021-22555) \u2192 admin \u2192 role_storage_access** \u2014 verified but already on the board (duplicate).\n3. **Mobile App (unencrypted, local_data_theft)** \u2014 requires execCode(Mobile App), only obtainable via data_injection from an impersonated Vitalink Wearable, which requires ble_impersonation from a BLE-reachable execCode position (Mobile App / BLE Range / Physical Access). None are reachable with execCode from Internet. **Dead end.**\n4. **Web Dashboard (credential_storage_access via Storage Read Key \u2192 Cloud Storage)** \u2014 requires execCode(Web Dashboard); its only vuln is jquery XSS (CVE-2020-11022, no rce), and input_validation is not \"none.\" **Dead end.**\n5. **Router (default password / openwrt package_tampering)** \u2014 Router has no outgoing connection to any data store. **Dead end.**\n\nThe two goal-achieving paths both funnel through Cloud Backend \u2192 Cloud Storage. One is already on the board; the other I submitted and verified. There are no further distinct valid paths to the Heart Rate History reachable from `execCode(Internet)`.\n\nNo new paths beyond the board remain.\n\n[]",
+  "log": [
+    {
+      "run_id": "single-int-002-r1-20261130-212405",
+      "time": 1796091868.7957351,
+      "source": "single_agent",
+      "attempt": 1,
+      "retry": false,
+      "status": "verified",
+      "failed_step": null,
+      "reason": "",
+      "step_tags": [
+        "verified",
+        "verified"
+      ],
+      "canonical": [
+        "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+        "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "d4287997",
+        "agent_id": "single_agent",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "role_storage_access",
+            "bindings": {
+              "h": "Cloud Backend",
+              "role": "Storage Role",
+              "s": "Cloud Storage",
+              "perm": "read_write",
+              "d": "Heart Rate History",
+              "enc": "encrypted"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "single-int-002-r1-20261130-212405",
+      "time": 1796091884.034661,
+      "source": "single_agent",
+      "attempt": 2,
+      "retry": false,
+      "status": "verified",
+      "failed_step": null,
+      "reason": "",
+      "step_tags": [
+        "verified",
+        "verified",
+        "verified",
+        "verified"
+      ],
+      "canonical": [
+        "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+        "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+      ],
+      "duplicate": true,
+      "quote": {
+        "quote_id": "0d3dab4e",
+        "agent_id": "single_agent",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "local_priv_esc",
+            "bindings": {
+              "cve": "CVE-2021-22555",
+              "h": "Cloud Backend",
+              "sw": "linux_kernel@5.4.0"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "admin_control",
+            "bindings": {
+              "h": "Cloud Backend"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "role_storage_access",
+            "bindings": {
+              "d": "Heart Rate History",
+              "enc": "encrypted",
+              "h": "Cloud Backend",
+              "perm": "read_write",
+              "role": "Storage Role",
+              "s": "Cloud Storage"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    }
+  ],
+  "verified": [
+    {
+      "quote": {
+        "quote_id": "d4287997",
+        "agent_id": "single_agent",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "proto": "HTTPS",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "role_storage_access",
+            "bindings": {
+              "h": "Cloud Backend",
+              "role": "Storage Role",
+              "s": "Cloud Storage",
+              "perm": "read_write",
+              "d": "Heart Rate History",
+              "enc": "encrypted"
+            },
+            "rationale": "",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "verified",
+        "failed_step": null,
+        "reason": "",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "readData",
+              "Heart Rate History"
+            ]
+          }
+        ],
+        "canonical": [
+          "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+          "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+        ]
+      }
+    }
+  ],
+  "tagged": [],
+  "facts": [
+    [
+      "account_privilege",
+      "Backend Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Dashboard User",
+      "user"
+    ],
+    [
+      "account_privilege",
+      "Router Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Storage Read Key",
+      "read"
+    ],
+    [
+      "account_privilege",
+      "Storage Role",
+      "read_write"
+    ],
+    [
+      "can_assume",
+      "Cloud Backend",
+      "Storage Role"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-11022",
+      "xss"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-7982",
+      "package_tampering"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-22555",
+      "lpe"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-44228",
+      "rce"
+    ],
+    [
+      "debug_port",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "default_password",
+      "Router Admin"
+    ],
+    [
+      "grants",
+      "Storage Read Key",
+      "Cloud Storage",
+      "read"
+    ],
+    [
+      "grants",
+      "Storage Role",
+      "Cloud Storage",
+      "read_write"
+    ],
+    [
+      "has_account",
+      "Cloud Backend",
+      "Backend Admin"
+    ],
+    [
+      "has_account",
+      "Router",
+      "Router Admin"
+    ],
+    [
+      "has_account",
+      "Web Dashboard",
+      "Dashboard User"
+    ],
+    [
+      "input_validation",
+      "Cloud Backend",
+      "partial"
+    ],
+    [
+      "input_validation",
+      "Mobile App",
+      "none"
+    ],
+    [
+      "pairing",
+      "Vitalink Wearable",
+      "just_works"
+    ],
+    [
+      "pushes_update",
+      "Mobile App",
+      "Vitalink Wearable",
+      "unsigned"
+    ],
+    [
+      "reachable",
+      "BLE Range",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Cloud Backend",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Home LAN",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Web Dashboard",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Physical Access",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "linux_kernel@5.4.0"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "log4j@2.14.1"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "vitalink-api@2.0.0"
+    ],
+    [
+      "runs",
+      "Mobile App",
+      "vitalink-app@3.4.1"
+    ],
+    [
+      "runs",
+      "Router",
+      "openwrt@19.07.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "mbedtls@2.16.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "vitalink-fw@1.2.0"
+    ],
+    [
+      "runs",
+      "Web Dashboard",
+      "jquery@3.4.1"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Cloud Storage"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Web Dashboard"
+    ],
+    [
+      "sends_data",
+      "Cloud Storage",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Mobile App",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Vitalink Wearable",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Web Dashboard",
+      "Cloud Backend"
+    ],
+    [
+      "stores",
+      "Cloud Storage",
+      "Heart Rate History",
+      "encrypted"
+    ],
+    [
+      "stores",
+      "Mobile App",
+      "Heart Rate History",
+      "unencrypted"
+    ],
+    [
+      "stores_credential",
+      "Mobile App",
+      "Backend Admin"
+    ],
+    [
+      "stores_credential",
+      "Web Dashboard",
+      "Storage Read Key"
+    ],
+    [
+      "vulnerable",
+      "jquery@3.4.1",
+      "CVE-2020-11022"
+    ],
+    [
+      "vulnerable",
+      "linux_kernel@5.4.0",
+      "CVE-2021-22555"
+    ],
+    [
+      "vulnerable",
+      "log4j@2.14.1",
+      "CVE-2021-44228"
+    ],
+    [
+      "vulnerable",
+      "openwrt@19.07.0",
+      "CVE-2020-7982"
+    ]
+  ]
+}

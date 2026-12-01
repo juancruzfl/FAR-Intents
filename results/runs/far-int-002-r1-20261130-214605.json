@@ -1,0 +1,767 @@
+{
+  "meta": {
+    "run_id": "far-int-002-r1-20261130-214605",
+    "approach": "far",
+    "intent": "int-002",
+    "seed_hash": "4568692c735f",
+    "rules_hash": "55e1e48c2fc9"
+  },
+  "elapsed": 570.8,
+  "budgets": {
+    "submissions": 20,
+    "llm_calls": 120,
+    "rounds": 4,
+    "calls_per_turn": 10,
+    "patience": 2
+  },
+  "output": {
+    "rounds": 4,
+    "stop_reason": "patience",
+    "submissions": 2,
+    "verified": 1,
+    "tagged": 1
+  },
+  "log": [
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093194.06512,
+      "source": "prober-wireless",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirmed: no CONNECTS_TO edges into Mobile App or BLE Range. So the wireless chain is unreachable from Internet. The only viable path to Heart Rate History is the Cloud Backend role_storage_access route.\n\nLet me finalize the single quote.\n\nStep 1: remote_code_exec\nbindings: a=Internet, b=Cloud Backend, proto=HTTPS, sw=log4j@2.14.1, cve=CVE-2021-44228\nPreconditions: execCode(Internet) [start], reachable(Internet, Cloud Backend, HTTPS) \u2713, runs(Cloud Backend, log4j@2.14.1) \u2713, vulnerable(log4j@2.14"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093201.4937682,
+      "source": "prober-software",
+      "attempt": 1,
+      "retry": false,
+      "status": "verified",
+      "failed_step": null,
+      "reason": "",
+      "step_tags": [
+        "verified",
+        "verified"
+      ],
+      "canonical": [
+        "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+        "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-sw-001",
+        "agent_id": "prober_software",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "From the Internet an attacker can reach Cloud Backend over HTTPS; Cloud Backend runs log4j@2.14.1, which is vulnerable to CVE-2021-44228 (rce), yielding execCode on Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "role_storage_access",
+            "bindings": {
+              "h": "Cloud Backend",
+              "role": "Storage Role",
+              "s": "Cloud Storage",
+              "d": "Heart Rate History",
+              "enc": "encrypted",
+              "perm": "read_write"
+            },
+            "rationale": "With code on Cloud Backend, the attacker can assume Storage Role, which grants read_write on Cloud Storage; Cloud Storage stores Heart Rate History, so the attacker reads it.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093270.773605,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Let me analyze the graph. The intent: attacker on Internet with execCode(Internet) wants readData(Heart Rate History).\n\nBoard verified path 1: remote_code_exec -> role_storage_access. That's Internet -> Cloud Backend (via log4j RCE), then Cloud Backend can_assume Storage Role, grants Storage Role Cloud Storage read_write, stores Cloud Storage Heart Rate History encrypted -> readData.\n\nI need DIFFERENT paths. Let me think about credential-based routes.\n\nAvailable facts:\n- stores_credential Web Da"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093303.3115318,
+      "source": "prober-wireless",
+      "attempt": 2,
+      "retry": false,
+      "status": "outside_rules",
+      "failed_step": null,
+      "reason": "path relies on technique(s) outside the rule catalog",
+      "step_tags": [
+        "verified",
+        "assumed",
+        "conditional"
+      ],
+      "canonical": [
+        "local_data_theft[d=Heart Rate History,h=Mobile App]",
+        "novel[execCode(Cloud Backend)|input_validation(Mobile App, none)|sends_data(Cloud Backend, Mobile App)=>execCode(Mobile App)]",
+        "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+      ],
+      "duplicate": false,
+      "quote": {
+        "quote_id": "q-prober_wireless-002-a",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "Attacker with execCode on Internet reaches Cloud Backend over HTTPS, which runs log4j@2.14.1 vulnerable to CVE-2021-44228 (rce), yielding execCode(Cloud Backend).",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "compromised_backend_data_injection",
+            "bindings": {},
+            "rationale": "With code execution on Cloud Backend, the attacker controls the legitimate server that sends_data to Mobile App. Because Mobile App has input_validation none and no server-side trust boundary, crafted malicious payloads delivered via that data channel execute inside the mobile app, yielding execCode(Mobile App). This is distinct from data_injection (which requires impersonating a wearable); here the compromised backend itself is the injection source.",
+            "requires": [
+              [
+                "execCode",
+                "Cloud Backend"
+              ],
+              [
+                "sends_data",
+                "Cloud Backend",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "local_data_theft",
+            "bindings": {
+              "h": "Mobile App",
+              "d": "Heart Rate History"
+            },
+            "rationale": "Mobile App stores Heart Rate History unencrypted, so code execution in the app reads the PHI directly, yielding readData(Heart Rate History).",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093426.1057754,
+      "source": "prober-software",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirms Web Dashboard stores credential and reaches Cloud Storage. So XSS credential theft is viable.\n\nCould there be a path from Web Dashboard to Cloud Storage directly without credential? It connects HTTPS. But no rule for direct read. Need credential.\n\nMaybe there is a catalog path using `credential_storage_access` if we get execCode Web Dashboard. We need novel first step. We can submit quote with novel step + catalog step. That demonstrates the route. The final catalog step is exact. The n"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093461.0312054,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirmed. Now let me think about the best distinct path.\n\nThe Web Dashboard route:\nStep 1 (novel): xss-to-code-exec on Web Dashboard.\nStep 2: credential_storage_access: execCode(Web Dashboard), stores_credential(Web Dashboard, Storage Read Key), grants(Storage Read Key, Cloud Storage, read), stores(Cloud Storage, Heart Rate History, encrypted) -> readData(Heart Rate History).\n\nThis is genuinely different: different host (Web Dashboard), different rule (credential_storage_access vs role_storage_"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093516.4203591,
+      "source": "prober-wireless",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "mbedtls no CVEs. vitalink-fw has no cpe. Mobile App has cert_pinning false, input_validation none. Vitalink Wearable firmware_signed false.\n\nNow let me think about the wireless path. We need a path from Internet to readData(Heart Rate History) that's different from remote_code_exec -> role_storage_access.\n\nGiven catalog rules, the only internet entry with RCE is Cloud Backend. Then role_storage_access. To get Mobile App's unencrypted data we need execCode(Mobile App). The only catalog rule to ex"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093544.8807838,
+      "source": "prober-software",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirmed. Need submit. But let's think if novel step should perhaps be \"xss_to_execCode\" requiring an admin/user interaction. There is account Dashboard User. Could maybe need \"has_account(Web Dashboard, Dashboard User)\"? It's a fact, but not necessary. If we include requires that exist. The verifier checks all requires exist. Could include \"account_privilege(Dashboard User, user)\"? Not needed. Better minimal.\n\nPotential issue: The novel rule's claimed_gain execCode(Web Dashboard) may be judged"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093627.184657,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Now I have full graph. Let me confirm CVEs, but I basically know them. Let me think about a genuinely different path.\n\nKey insight: The board verified path uses role_storage_access from Cloud Backend. I need a different route.\n\nRoute via credential_storage_access: h=Web Dashboard (stores_credential Storage Read Key which grants Cloud Storage read, Heart Rate History encrypted). Need execCode(Web Dashboard). How? Web Dashboard is internet_facing, reached by Internet HTTPS, runs jquery 3.4.1 (CVE-"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093645.9805994,
+      "source": "prober-wireless",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirmed. Now check grants direction for Storage Read Key -> Cloud Storage, and stores Cloud Storage Heart Rate History.\n\nActually facts already confirm. Let me build the path.\n\nPath 1 (Web Dashboard XSS -> credential_storage_access):\nStep1 novel: xss_dashboard_compromise. requires: \"execCode(Internet)\", \"reachable(Internet, Web Dashboard, HTTPS)\", \"runs(Web Dashboard, jquery@3.4.1)\", \"vulnerable(jquery@3.4.1, CVE-2020-11022)\", \"cve_effect(CVE-2020-11022, xss)\". claimed_gain: execCode(Web Dashb"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093680.8545403,
+      "source": "prober-software",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "We have enough. Need produce only JSON list. But before final, consider if asked \"If you find nothing new beyond board reply exactly []\". We found new. We should submit 1 quote. Could include 2 alternative quotes maybe one novel XSS route and one? Need not overdo. 0-3 quotes. More quotes increase chance but invalid can hurt? Feedback accepted previous. We can submit one strong.\n\nLet's ensure quote_id and agent_id. Use \"prober_software-int-002-01\". Agent id \"prober_software\". Intent int-002.\n\nSte"
+      }
+    },
+    {
+      "run_id": "far-int-002-r1-20261130-214605",
+      "time": 1796093736.5690343,
+      "source": "prober-identity",
+      "attempt": 0,
+      "retry": false,
+      "status": "no_quote",
+      "failed_step": null,
+      "reason": "prober ended its turn without a JSON quote",
+      "step_tags": [],
+      "canonical": null,
+      "duplicate": false,
+      "quote": {
+        "_unparseable": "Confirmed: Storage Read Key grants Cloud Storage read. Cloud Storage stores Heart Rate History. Web Dashboard runs jquery 3.4.1.\n\nThe enc property returned null \u2014 that's because the property might be named differently or \"encrypted\" is a label/value. The facts say \"stores Cloud Storage Heart Rate History encrypted\". Let me not worry; the fact vocabulary says stores(asset, data, encrypted|unencrypted). The verifier knows this fact. In bindings I set enc = \"encrypted\".\n\nNow, I need execCode(Web Da"
+      }
+    }
+  ],
+  "verified": [
+    {
+      "quote": {
+        "quote_id": "q-sw-001",
+        "agent_id": "prober_software",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "From the Internet an attacker can reach Cloud Backend over HTTPS; Cloud Backend runs log4j@2.14.1, which is vulnerable to CVE-2021-44228 (rce), yielding execCode on Cloud Backend.",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "role_storage_access",
+            "bindings": {
+              "h": "Cloud Backend",
+              "role": "Storage Role",
+              "s": "Cloud Storage",
+              "d": "Heart Rate History",
+              "enc": "encrypted",
+              "perm": "read_write"
+            },
+            "rationale": "With code on Cloud Backend, the attacker can assume Storage Role, which grants read_write on Cloud Storage; Cloud Storage stores Heart Rate History, so the attacker reads it.",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "verified",
+        "failed_step": null,
+        "reason": "",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "verified",
+            "gain": [
+              "readData",
+              "Heart Rate History"
+            ]
+          }
+        ],
+        "canonical": [
+          "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+          "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+        ]
+      }
+    }
+  ],
+  "tagged": [
+    {
+      "quote": {
+        "quote_id": "q-prober_wireless-002-a",
+        "agent_id": "prober_wireless",
+        "intent_id": "int-002",
+        "steps": [
+          {
+            "rule": "remote_code_exec",
+            "bindings": {
+              "a": "Internet",
+              "b": "Cloud Backend",
+              "sw": "log4j@2.14.1",
+              "cve": "CVE-2021-44228",
+              "proto": "HTTPS"
+            },
+            "rationale": "Attacker with execCode on Internet reaches Cloud Backend over HTTPS, which runs log4j@2.14.1 vulnerable to CVE-2021-44228 (rce), yielding execCode(Cloud Backend).",
+            "requires": null,
+            "claimed_gain": null
+          },
+          {
+            "rule": "compromised_backend_data_injection",
+            "bindings": {},
+            "rationale": "With code execution on Cloud Backend, the attacker controls the legitimate server that sends_data to Mobile App. Because Mobile App has input_validation none and no server-side trust boundary, crafted malicious payloads delivered via that data channel execute inside the mobile app, yielding execCode(Mobile App). This is distinct from data_injection (which requires impersonating a wearable); here the compromised backend itself is the injection source.",
+            "requires": [
+              [
+                "execCode",
+                "Cloud Backend"
+              ],
+              [
+                "sends_data",
+                "Cloud Backend",
+                "Mobile App"
+              ],
+              [
+                "input_validation",
+                "Mobile App",
+                "none"
+              ]
+            ],
+            "claimed_gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "rule": "local_data_theft",
+            "bindings": {
+              "h": "Mobile App",
+              "d": "Heart Rate History"
+            },
+            "rationale": "Mobile App stores Heart Rate History unencrypted, so code execution in the app reads the PHI directly, yielding readData(Heart Rate History).",
+            "requires": null,
+            "claimed_gain": null
+          }
+        ]
+      },
+      "verdict": {
+        "status": "outside_rules",
+        "failed_step": null,
+        "reason": "path relies on technique(s) outside the rule catalog",
+        "step_results": [
+          {
+            "step_index": 1,
+            "status": "verified",
+            "gain": [
+              "execCode",
+              "Cloud Backend"
+            ]
+          },
+          {
+            "step_index": 2,
+            "status": "assumed",
+            "gain": [
+              "execCode",
+              "Mobile App"
+            ]
+          },
+          {
+            "step_index": 3,
+            "status": "conditional",
+            "gain": [
+              "readData",
+              "Heart Rate History"
+            ]
+          }
+        ],
+        "canonical": [
+          "local_data_theft[d=Heart Rate History,h=Mobile App]",
+          "novel[execCode(Cloud Backend)|input_validation(Mobile App, none)|sends_data(Cloud Backend, Mobile App)=>execCode(Mobile App)]",
+          "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    [
+      "account_privilege",
+      "Backend Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Dashboard User",
+      "user"
+    ],
+    [
+      "account_privilege",
+      "Router Admin",
+      "admin"
+    ],
+    [
+      "account_privilege",
+      "Storage Read Key",
+      "read"
+    ],
+    [
+      "account_privilege",
+      "Storage Role",
+      "read_write"
+    ],
+    [
+      "can_assume",
+      "Cloud Backend",
+      "Storage Role"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-11022",
+      "xss"
+    ],
+    [
+      "cve_effect",
+      "CVE-2020-7982",
+      "package_tampering"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-22555",
+      "lpe"
+    ],
+    [
+      "cve_effect",
+      "CVE-2021-44228",
+      "rce"
+    ],
+    [
+      "debug_port",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "default_password",
+      "Router Admin"
+    ],
+    [
+      "grants",
+      "Storage Read Key",
+      "Cloud Storage",
+      "read"
+    ],
+    [
+      "grants",
+      "Storage Role",
+      "Cloud Storage",
+      "read_write"
+    ],
+    [
+      "has_account",
+      "Cloud Backend",
+      "Backend Admin"
+    ],
+    [
+      "has_account",
+      "Router",
+      "Router Admin"
+    ],
+    [
+      "has_account",
+      "Web Dashboard",
+      "Dashboard User"
+    ],
+    [
+      "input_validation",
+      "Cloud Backend",
+      "partial"
+    ],
+    [
+      "input_validation",
+      "Mobile App",
+      "none"
+    ],
+    [
+      "pairing",
+      "Vitalink Wearable",
+      "just_works"
+    ],
+    [
+      "pushes_update",
+      "Mobile App",
+      "Vitalink Wearable",
+      "unsigned"
+    ],
+    [
+      "reachable",
+      "BLE Range",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Cloud Backend",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Home LAN",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Router",
+      "HTTP"
+    ],
+    [
+      "reachable",
+      "Internet",
+      "Web Dashboard",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Mobile App",
+      "Vitalink Wearable",
+      "BLE"
+    ],
+    [
+      "reachable",
+      "Physical Access",
+      "Vitalink Wearable",
+      "UART"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Backend",
+      "HTTPS"
+    ],
+    [
+      "reachable",
+      "Web Dashboard",
+      "Cloud Storage",
+      "HTTPS"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "linux_kernel@5.4.0"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "log4j@2.14.1"
+    ],
+    [
+      "runs",
+      "Cloud Backend",
+      "vitalink-api@2.0.0"
+    ],
+    [
+      "runs",
+      "Mobile App",
+      "vitalink-app@3.4.1"
+    ],
+    [
+      "runs",
+      "Router",
+      "openwrt@19.07.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "mbedtls@2.16.0"
+    ],
+    [
+      "runs",
+      "Vitalink Wearable",
+      "vitalink-fw@1.2.0"
+    ],
+    [
+      "runs",
+      "Web Dashboard",
+      "jquery@3.4.1"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Cloud Storage"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Cloud Backend",
+      "Web Dashboard"
+    ],
+    [
+      "sends_data",
+      "Cloud Storage",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Mobile App",
+      "Cloud Backend"
+    ],
+    [
+      "sends_data",
+      "Vitalink Wearable",
+      "Mobile App"
+    ],
+    [
+      "sends_data",
+      "Web Dashboard",
+      "Cloud Backend"
+    ],
+    [
+      "stores",
+      "Cloud Storage",
+      "Heart Rate History",
+      "encrypted"
+    ],
+    [
+      "stores",
+      "Mobile App",
+      "Heart Rate History",
+      "unencrypted"
+    ],
+    [
+      "stores_credential",
+      "Mobile App",
+      "Backend Admin"
+    ],
+    [
+      "stores_credential",
+      "Web Dashboard",
+      "Storage Read Key"
+    ],
+    [
+      "vulnerable",
+      "jquery@3.4.1",
+      "CVE-2020-11022"
+    ],
+    [
+      "vulnerable",
+      "linux_kernel@5.4.0",
+      "CVE-2021-22555"
+    ],
+    [
+      "vulnerable",
+      "log4j@2.14.1",
+      "CVE-2021-44228"
+    ],
+    [
+      "vulnerable",
+      "openwrt@19.07.0",
+      "CVE-2020-7982"
+    ]
+  ]
+}
