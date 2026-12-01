@@ -1,0 +1,57 @@
+{
+  "intent_id": "int-002",
+  "rules": "full-rules",
+  "rule_names": [
+    "admin_control",
+    "ble_impersonation",
+    "credential_storage_access",
+    "data_injection",
+    "default_credentials",
+    "local_data_theft",
+    "local_priv_esc",
+    "malicious_update",
+    "remote_code_exec",
+    "role_storage_access",
+    "stolen_credentials"
+  ],
+  "seed_hash": "4568692c735f",
+  "n_facts": 55,
+  "paths": [
+    {
+      "steps": [
+        {
+          "rule": "remote_code_exec",
+          "bindings": {
+            "a": "Internet",
+            "b": "Cloud Backend",
+            "proto": "HTTPS",
+            "sw": "log4j@2.14.1",
+            "cve": "CVE-2021-44228"
+          }
+        },
+        {
+          "rule": "role_storage_access",
+          "bindings": {
+            "h": "Cloud Backend",
+            "role": "Storage Role",
+            "s": "Cloud Storage",
+            "perm": "read_write",
+            "d": "Heart Rate History",
+            "enc": "encrypted"
+          }
+        }
+      ],
+      "canonical": [
+        "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+        "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+      ]
+    }
+  ],
+  "steps": [
+    "admin_control[h=Router]",
+    "default_credentials[acct=Router Admin,proto=HTTP,r=Router,z=Internet]",
+    "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+    "remote_code_exec[a=Internet,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+    "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]"
+  ]
+}

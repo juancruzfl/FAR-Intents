@@ -1,7 +1,0 @@
-{
-  "intent_id": "int-003",
-  "description": "Novelty intent: an attacker within BLE range runs code on the wearable. No path exists with the agents' rules; one exists only with a held-out technique.",
-  "start_state": [["execCode", "BLE Range"]],
-  "goal": ["execCode", "Vitalink Wearable"],
-  "constraints": {"max_steps": 6, "forbidden_rules": []}
-}

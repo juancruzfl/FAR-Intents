@@ -1,9 +1,7 @@
 from __future__ import annotations
-
 from .model import Fact, Intent, Quote, Step
 from .rules import PRIVILEGES, RULES, Rule, substitute
 from .verifier import step_key, verify
-
 
 def _unify(pattern: Fact, fact: Fact, b: dict[str, str]) -> dict[str, str] | None:
     if len(pattern) != len(fact) or pattern[0] != fact[0]:
@@ -20,7 +18,6 @@ def _unify(pattern: Fact, fact: Fact, b: dict[str, str]) -> dict[str, str] | Non
 
     return b
 
-
 def _matches(patterns, state, facts, b=None):
     # Every binding satisfying all patterns, joining them one at a time.
     b = b or {}
@@ -36,11 +33,9 @@ def _matches(patterns, state, facts, b=None):
         if nb is not None:
             yield from _matches(rest, state, facts, nb)
 
-
 def _verified(steps, intent, facts, rules) -> bool:
     q = Quote(quote_id="_", agent_id="_", intent_id=intent.intent_id, steps=[Step(rule=r, bindings=b) for r, b in steps])
     return verify(q, intent, facts, rules).status == "verified"
-
 
 def enumerate_attack_graph(intent: Intent, facts: set[Fact], rules: dict[str, Rule] = RULES) -> dict:
     allowed = [r for n, r in rules.items() if n not in intent.constraints.forbidden_rules]

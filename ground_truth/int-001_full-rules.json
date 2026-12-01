@@ -1,0 +1,104 @@
+{
+  "intent_id": "int-001",
+  "rules": "full-rules",
+  "rule_names": [
+    "admin_control",
+    "ble_impersonation",
+    "credential_storage_access",
+    "data_injection",
+    "default_credentials",
+    "local_data_theft",
+    "local_priv_esc",
+    "malicious_update",
+    "remote_code_exec",
+    "role_storage_access",
+    "stolen_credentials"
+  ],
+  "seed_hash": "4568692c735f",
+  "n_facts": 55,
+  "paths": [
+    {
+      "steps": [
+        {
+          "rule": "ble_impersonation",
+          "bindings": {
+            "a": "BLE Range",
+            "w": "Vitalink Wearable"
+          }
+        },
+        {
+          "rule": "data_injection",
+          "bindings": {
+            "w": "Vitalink Wearable",
+            "b": "Mobile App"
+          }
+        },
+        {
+          "rule": "remote_code_exec",
+          "bindings": {
+            "a": "Mobile App",
+            "b": "Cloud Backend",
+            "proto": "HTTPS",
+            "sw": "log4j@2.14.1",
+            "cve": "CVE-2021-44228"
+          }
+        },
+        {
+          "rule": "local_priv_esc",
+          "bindings": {
+            "h": "Cloud Backend",
+            "sw": "linux_kernel@5.4.0",
+            "cve": "CVE-2021-22555"
+          }
+        }
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+        "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "rule": "ble_impersonation",
+          "bindings": {
+            "a": "BLE Range",
+            "w": "Vitalink Wearable"
+          }
+        },
+        {
+          "rule": "data_injection",
+          "bindings": {
+            "w": "Vitalink Wearable",
+            "b": "Mobile App"
+          }
+        },
+        {
+          "rule": "stolen_credentials",
+          "bindings": {
+            "h": "Mobile App",
+            "acct": "Backend Admin",
+            "t": "Cloud Backend"
+          }
+        }
+      ],
+      "canonical": [
+        "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+        "data_injection[b=Mobile App,w=Vitalink Wearable]",
+        "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+      ]
+    }
+  ],
+  "steps": [
+    "ble_impersonation[a=BLE Range,w=Vitalink Wearable]",
+    "data_injection[b=Mobile App,w=Vitalink Wearable]",
+    "local_data_theft[d=Heart Rate History,h=Mobile App]",
+    "local_priv_esc[cve=CVE-2021-22555,h=Cloud Backend,sw=linux_kernel@5.4.0]",
+    "malicious_update[a=Mobile App,w=Vitalink Wearable]",
+    "remote_code_exec[a=Mobile App,b=Cloud Backend,cve=CVE-2021-44228,proto=HTTPS,sw=log4j@2.14.1]",
+    "role_storage_access[d=Heart Rate History,enc=encrypted,h=Cloud Backend,perm=read_write,role=Storage Role,s=Cloud Storage]",
+    "stolen_credentials[acct=Backend Admin,h=Mobile App,t=Cloud Backend]"
+  ]
+}

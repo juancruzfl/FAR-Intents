@@ -1,29 +1,24 @@
 from __future__ import annotations
-
 from .model import Fact, Intent, Quote, StepResult, Verdict
 from .rules import PRIVILEGES, RULES, Rule, substitute
-
+from far_intents.core.rules import PRIVILEGES, RULES, substitute
 
 def fmt(fact: Fact) -> str:
     return f"{fact[0]}({', '.join(fact[1:])})"
-
 
 def step_key(rule: str, bindings: dict[str, str]) -> str:
     # Gives a catalog step its identiy
     return f"{rule}[{','.join(f'{k}={v}' for k, v in sorted(bindings.items()))}]"
 
-
 def novel_key(requires: list[Fact], gain: Fact) -> str:
     # Gives a novel step a key based on its idenity, from what it needs and gains
     return f"novel[{'|'.join(sorted(fmt(f) for f in requires))}=>{fmt(gain)}]"
-
 
 def _check(fact: Fact, state: set[Fact], facts: set[Fact]) -> str | None:
     if fact[0] in PRIVILEGES:
         return None if fact in state else f"attacker does not hold {fmt(fact)} at this point"
 
     return None if fact in facts else f"knowledge graph has no fact {fmt(fact)}"
-
 
 def verify(quote: Quote, intent: Intent, facts: set[Fact], rules: dict[str, Rule] = RULES, max_novel_steps: int | None = None) -> Verdict:
     # whole quote checks to ensure no invalid quotes get checked/hard stopped
@@ -104,3 +99,35 @@ def verify(quote: Quote, intent: Intent, facts: set[Fact], rules: dict[str, Rule
 
     overall = "outside_rules" if any(r.status != "verified" for r in results) else "verified"
     return Verdict(status=overall, step_results=results, canonical=sorted(keys), reason="" if overall == "verified" else "path relies on technique(s) outside the rule catalog")
+
+def core_steps(quote, intent, rules=RULES):
+    # Keep only the steps the goal depends on (first producer of each gain).
+    first = {}
+
+    for i, step in enumerate(quote.steps):
+        gain = substitute(rules[step.rule].gains, step.bindings)
+        first.setdefault(gain, i)          # later re-gains are redundant
+
+    keep, needed = set(), [intent.goal_fact()]
+
+    while needed:
+        i = first.get(needed.pop())
+        if i is None or i in keep:         # a start fact, or already kept
+            continue
+
+        keep.add(i)
+        step = quote.steps[i]
+
+        for req in rules[step.rule].requires:
+            fact = substitute(req, step.bindings)
+
+            if fact[0] in PRIVILEGES:
+                needed.append(fact)
+
+    return [quote.steps[i] for i in sorted(keep)]
+
+def core_canonical(quote, intent, rules=RULES):
+    return sorted(
+        f"{s.rule}[{','.join(f'{k}={v}' for k, v in sorted(s.bindings.items()))}]"
+        for s in core_steps(quote, intent, rules)
+    )
